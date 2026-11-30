@@ -131,12 +131,16 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .sub { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.metarow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.metarow label { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.brand .by { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.02em; }
+body.locked .brand h1 { font-size: clamp(22px, 4vw, 32px); }
 .share { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
 .share label { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .share-row { display: flex; gap: 8px; }
 .share-row input { flex: 1 1 auto; font-family: var(--font-mono); font-size: 13px; }
 .share p { margin: 0; font-size: 13px; max-width: 80ch; }
-body.locked .controls, body.locked .sub, body.locked .share, body.locked .brand p { display: none; }
+body.locked .controls, body.locked .sub, body.locked .share, body.locked .metarow, body.locked #brandTag { display: none; }
 body.locked .bar { padding-bottom: 6px; border-bottom: 0; }
 body.locked .brand { margin-bottom: 0; }
 
@@ -237,7 +241,7 @@ body.locked .brand { margin-bottom: 0; }
 .lb-nav.next { right: max(10px, env(safe-area-inset-right, 0px)); }
 
 @media (max-width: 820px) {
-  .controls { grid-template-columns: minmax(0, 1fr); }
+  .controls, .metarow { grid-template-columns: minmax(0, 1fr); }
   .actions .btn { flex: 1; }
   .lb-nav { width: 40px; height: 40px; }
   .lb-btn .label { display: none; }
@@ -255,8 +259,9 @@ body.locked .brand { margin-bottom: 0; }
 <header class="bar">
   <div class="wrap">
     <div class="brand">
-      <h1>Drive Gallery</h1>
-      <p>Reads your Google Drive folder live. Nothing is copied or saved.</p>
+      <h1 id="brandTitle">Drive Gallery</h1>
+      <p id="brandBy" class="by" hidden></p>
+      <p id="brandTag">Reads your Google Drive folder live. Nothing is copied or saved.</p>
     </div>
     <form id="form" class="controls" novalidate>
       <div class="field">
@@ -273,6 +278,16 @@ body.locked .brand { margin-bottom: 0; }
         <button id="share" class="btn" type="button">Client link</button>
       </div>
     </form>
+    <div class="metarow">
+      <div class="field">
+        <label for="gTitle">Gallery title (shown to the client)</label>
+        <input id="gTitle" type="text" placeholder="Smith Wedding, June 2026" maxlength="80" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="byName">Photographer name (shown as “by …”)</label>
+        <input id="byName" type="text" placeholder="Your name" maxlength="60" autocomplete="off">
+      </div>
+    </div>
     <div class="sub">
       <label class="check"><input id="remember" type="checkbox"> Remember the link and key on this device</label>
       <span>The folder must be shared as “Anyone with the link – Viewer”.</span>
@@ -361,9 +376,11 @@ body.locked .brand { margin-bottom: 0; }
      key to the Drive API and to your website address (HTTP referrers).
      ====================================================================== */
   const CONFIG = {
-    API_KEY: '',      // e.g. 'AIzaSy…'. Leave empty to type it into the page instead.
-    FOLDER: '',       // optional default: a Drive folder URL or just the folder ID
-    HIDE_SETUP: false // true = hide the input bar when both values above are set (client view)
+    API_KEY: 'AIzaSyAF8V9bcU-KTsjQSBzB6HhFTMKNB6Sf_Ls', // your key (restrict it to the Drive API + your site in Google Cloud)
+    FOLDER: '',        // optional default folder URL or ID
+    TITLE: '',         // optional default gallery title
+    PHOTOGRAPHER: '',  // optional default name shown as "by (name)"
+    HIDE_SETUP: false  // true = always hide the input bar (needs FOLDER set too)
   };
 
   const API = 'https://www.googleapis.com/drive/v3/files';
@@ -373,6 +390,7 @@ body.locked .brand { margin-bottom: 0; }
     load: $('load'), refresh: $('refresh'), sort: $('sort'),
     share: $('share'), sharePanel: $('sharePanel'), shareUrl: $('shareUrl'),
     shareNote: $('shareNote'), copyLink: $('copyLink'),
+    gTitle: $('gTitle'), byName: $('byName'), brandTitle: $('brandTitle'), brandBy: $('brandBy'),
     grid: $('grid'), loading: $('loading'), empty: $('empty'),
     notice: $('notice'), noticeTitle: $('noticeTitle'), noticeBody: $('noticeBody'),
     count: $('count'), pill: $('pill'), sync: $('sync'), syncSpin: $('syncSpin'),
@@ -565,9 +583,11 @@ body.locked .brand { margin-bottom: 0; }
     if (el.remember.checked) {
       store.set('dg.folder', el.folder.value.trim());
       store.set('dg.key', el.key.value.trim());
+      store.set('dg.by', el.byName.value.trim());
     } else {
       store.del('dg.folder');
       store.del('dg.key');
+      store.del('dg.by');
     }
   }
 
@@ -836,6 +856,18 @@ body.locked .brand { margin-bottom: 0; }
   el.form.addEventListener('submit', (e) => { e.preventDefault(); load(); });
   el.refresh.addEventListener('click', load);
 
+  // Title and photographer name show in the page header, and travel inside the client link.
+  function applyBrand() {
+    const t = el.gTitle.value.trim();
+    const b = el.byName.value.trim();
+    el.brandTitle.textContent = t || 'Drive Gallery';
+    el.brandBy.textContent = b ? 'by ' + b : '';
+    el.brandBy.hidden = !b;
+    document.title = (t || 'Drive Gallery') + (b ? ' by ' + b : '');
+  }
+  el.gTitle.addEventListener('input', applyBrand);
+  el.byName.addEventListener('input', applyBrand);
+
   // Builds a link that opens this page on one folder, with the setup bar hidden.
   // The API key is never put in the link; it comes from CONFIG.API_KEY in this file.
   el.share.addEventListener('click', () => {
@@ -847,10 +879,14 @@ body.locked .brand { margin-bottom: 0; }
     let base = '';
     try { const u = new URL(location.href); u.search = ''; u.hash = ''; base = u.toString(); } catch { base = ''; }
     const params = new URLSearchParams({ folder: id, view: '1' });
+    const t = el.gTitle.value.trim();
+    const b = el.byName.value.trim();
+    if (t) params.set('title', t);
+    if (b) params.set('by', b);
     el.shareUrl.value = base + '?' + params.toString();
     el.sharePanel.hidden = false;
     el.shareNote.textContent = CONFIG.API_KEY
-      ? 'Send this link to your client. It opens this gallery on that folder with the setup bar hidden. To add a heading, append &title=Smith%20Wedding to the end.'
+      ? 'Send this link to your client. Anyone with it can open the gallery. It shows the title and your name above the photos, and hides the setup bar.'
       : 'This link only works for clients once your API key is saved in the page. Paste the key into CONFIG.API_KEY in index.html, upload it again, then copy the link.';
     el.copyLink.textContent = 'Copy';
   });
@@ -878,12 +914,14 @@ body.locked .brand { margin-bottom: 0; }
   function boot() {
     const savedFolder = store.get('dg.folder');
     const savedKey = store.get('dg.key');
+    const savedBy = store.get('dg.by');
     // Client links look like  ...?folder=FOLDER_ID&view=1&title=Smith%20Wedding
     let qs = new URLSearchParams();
     try { qs = new URLSearchParams(location.search); } catch { /* ignore */ }
     const qFolder = qs.get('folder') || '';
     const qView = qs.get('view') === '1';
     const qTitle = (qs.get('title') || '').trim().slice(0, 80);
+    const qBy = (qs.get('by') || '').trim().slice(0, 60);
 
     el.folder.value = qFolder || CONFIG.FOLDER || savedFolder;
     el.key.value = CONFIG.API_KEY || savedKey;
@@ -892,10 +930,9 @@ body.locked .brand { margin-bottom: 0; }
     if ((CONFIG.HIDE_SETUP && CONFIG.FOLDER && CONFIG.API_KEY) || (qView && ready)) {
       document.body.classList.add('locked');
     }
-    if (qTitle) {
-      document.title = qTitle;
-      document.querySelector('.brand h1').textContent = qTitle;
-    }
+    el.gTitle.value = qTitle || CONFIG.TITLE;
+    el.byName.value = qBy || CONFIG.PHOTOGRAPHER || savedBy;
+    applyBrand();
     updateStatus();
     // The list is fetched fresh on every page load when a folder and key are available.
     if (el.folder.value && el.key.value) load();
