@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Drive Gallery</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
@@ -127,7 +131,12 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .sub { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
-body.locked .controls, body.locked .sub { display: none; }
+.share { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.share label { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+.share-row { display: flex; gap: 8px; }
+.share-row input { flex: 1 1 auto; font-family: var(--font-mono); font-size: 13px; }
+.share p { margin: 0; font-size: 13px; max-width: 80ch; }
+body.locked .controls, body.locked .sub, body.locked .share, body.locked .brand p { display: none; }
 body.locked .bar { padding-bottom: 6px; border-bottom: 0; }
 body.locked .brand { margin-bottom: 0; }
 
@@ -240,6 +249,9 @@ body.locked .brand { margin-bottom: 0; }
   .tile:hover img { transform: none; }
 }
 </style>
+</head>
+<body>
+
 <header class="bar">
   <div class="wrap">
     <div class="brand">
@@ -258,11 +270,20 @@ body.locked .brand { margin-bottom: 0; }
       <div class="actions">
         <button id="load" class="btn primary" type="submit">Load Gallery</button>
         <button id="refresh" class="btn" type="button">Refresh</button>
+        <button id="share" class="btn" type="button">Client link</button>
       </div>
     </form>
     <div class="sub">
       <label class="check"><input id="remember" type="checkbox"> Remember the link and key on this device</label>
       <span>The folder must be shared as “Anyone with the link – Viewer”.</span>
+    </div>
+    <div id="sharePanel" class="share" hidden>
+      <label for="shareUrl">Link for your client</label>
+      <div class="share-row">
+        <input id="shareUrl" type="text" readonly spellcheck="false">
+        <button id="copyLink" class="btn" type="button">Copy</button>
+      </div>
+      <p id="shareNote" class="muted"></p>
     </div>
   </div>
 </header>
@@ -350,6 +371,8 @@ body.locked .brand { margin-bottom: 0; }
   const el = {
     form: $('form'), folder: $('folder'), key: $('key'), remember: $('remember'),
     load: $('load'), refresh: $('refresh'), sort: $('sort'),
+    share: $('share'), sharePanel: $('sharePanel'), shareUrl: $('shareUrl'),
+    shareNote: $('shareNote'), copyLink: $('copyLink'),
     grid: $('grid'), loading: $('loading'), empty: $('empty'),
     notice: $('notice'), noticeTitle: $('noticeTitle'), noticeBody: $('noticeBody'),
     count: $('count'), pill: $('pill'), sync: $('sync'), syncSpin: $('syncSpin'),
@@ -538,6 +561,7 @@ body.locked .brand { margin-bottom: 0; }
   }
 
   function persistInputs() {
+    if (document.body.classList.contains('locked')) return; // client view never touches saved settings
     if (el.remember.checked) {
       store.set('dg.folder', el.folder.value.trim());
       store.set('dg.key', el.key.value.trim());
@@ -811,6 +835,34 @@ body.locked .brand { margin-bottom: 0; }
 
   el.form.addEventListener('submit', (e) => { e.preventDefault(); load(); });
   el.refresh.addEventListener('click', load);
+
+  // Builds a link that opens this page on one folder, with the setup bar hidden.
+  // The API key is never put in the link; it comes from CONFIG.API_KEY in this file.
+  el.share.addEventListener('click', () => {
+    const id = parseFolder(el.folder.value);
+    if (!id) {
+      showNotice('error', 'Add a folder first', 'Paste the Drive folder link above, then press Client link.');
+      return;
+    }
+    let base = '';
+    try { const u = new URL(location.href); u.search = ''; u.hash = ''; base = u.toString(); } catch { base = ''; }
+    const params = new URLSearchParams({ folder: id, view: '1' });
+    el.shareUrl.value = base + '?' + params.toString();
+    el.sharePanel.hidden = false;
+    el.shareNote.textContent = CONFIG.API_KEY
+      ? 'Send this link to your client. It opens this gallery on that folder with the setup bar hidden. To add a heading, append &title=Smith%20Wedding to the end.'
+      : 'This link only works for clients once your API key is saved in the page. Paste the key into CONFIG.API_KEY in index.html, upload it again, then copy the link.';
+    el.copyLink.textContent = 'Copy';
+  });
+  el.copyLink.addEventListener('click', async () => {
+    el.shareUrl.select();
+    try {
+      await navigator.clipboard.writeText(el.shareUrl.value);
+      el.copyLink.textContent = 'Copied';
+    } catch {
+      el.copyLink.textContent = 'Press Ctrl+C';
+    }
+  });
   el.sort.addEventListener('change', () => {
     const openId = el.lb.hidden ? null : (photos[lbIndex] && photos[lbIndex].id);
     applySort();
@@ -826,10 +878,24 @@ body.locked .brand { margin-bottom: 0; }
   function boot() {
     const savedFolder = store.get('dg.folder');
     const savedKey = store.get('dg.key');
-    el.folder.value = CONFIG.FOLDER || savedFolder;
+    // Client links look like  ...?folder=FOLDER_ID&view=1&title=Smith%20Wedding
+    let qs = new URLSearchParams();
+    try { qs = new URLSearchParams(location.search); } catch { /* ignore */ }
+    const qFolder = qs.get('folder') || '';
+    const qView = qs.get('view') === '1';
+    const qTitle = (qs.get('title') || '').trim().slice(0, 80);
+
+    el.folder.value = qFolder || CONFIG.FOLDER || savedFolder;
     el.key.value = CONFIG.API_KEY || savedKey;
     el.remember.checked = !!(savedFolder || savedKey);
-    if (CONFIG.HIDE_SETUP && CONFIG.FOLDER && CONFIG.API_KEY) document.body.classList.add('locked');
+    const ready = !!(el.folder.value && el.key.value);
+    if ((CONFIG.HIDE_SETUP && CONFIG.FOLDER && CONFIG.API_KEY) || (qView && ready)) {
+      document.body.classList.add('locked');
+    }
+    if (qTitle) {
+      document.title = qTitle;
+      document.querySelector('.brand h1').textContent = qTitle;
+    }
     updateStatus();
     // The list is fetched fresh on every page load when a folder and key are available.
     if (el.folder.value && el.key.value) load();
@@ -838,5 +904,5 @@ body.locked .brand { margin-bottom: 0; }
   boot();
 })();
 </script>
-
-</body></html>
+</body>
+</html>
