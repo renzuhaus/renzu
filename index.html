@@ -19,53 +19,69 @@ try {
 <link rel="preconnect" href="https://drive.google.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* Clean, photo-first gallery in the spirit of Apple Music's web player: white canvas, big left-aligned
-   title, red accent, soft rounded tiles, frosted sticky bar, three layouts and a full-screen viewer. */
+/* Apple UI & Apple Music inspired photo gallery:
+   Layered matte glass surfaces over an ambient dynamic color mesh driven by the dominant colors
+   of the photos currently on display, plus corner matte-glass download buttons. */
 :root {
-  --bg: #ffffff;
-  --bar-bg: rgba(255, 255, 255, 0.78);
-  --surface: #f5f5f7;
-  --surface-2: #ebebef;
+  --dom-rgb: 250, 45, 72;
+  --dom-2-rgb: 142, 118, 255;
+  --dyn-accent: #fa2d48;
+  --dyn-accent-hover: #e11d3a;
+  --dyn-accent-ink: #ffffff;
+
+  --bg: #f6f6f9;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bar: rgba(255, 255, 255, 0.68);
+  --glass-card: rgba(255, 255, 255, 0.54);
+  --glass-pill: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-line: rgba(0, 0, 0, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --surface: rgba(120, 120, 128, 0.10);
+  --surface-2: rgba(120, 120, 128, 0.16);
   --ink: #1d1d1f;
-  --muted: #86868b;
-  --line: rgba(0, 0, 0, 0.1);
-  --accent: #fa2d48;
-  --accent-hover: #e11d3a;
-  --accent-ink: #ffffff;
-  --tile: #f0f0f3;
+  --muted: #6e6e73;
+  --tile: rgba(120, 120, 128, 0.12);
   --danger: #d70015;
-  --danger-bg: #fff0f1;
-  --info-bg: #f5f5f7;
-  --cap-scrim: rgba(0, 0, 0, 0.6);
+  --danger-bg: rgba(255, 235, 238, 0.78);
+  --cap-scrim: rgba(0, 0, 0, 0.62);
   --cap-ink: #ffffff;
-  --lb-bg: #0b0b0c;
-  --lb-ink: #f2f2f4;
-  --lb-muted: #98989d;
-  --lb-btn: rgba(255, 255, 255, 0.12);
-  --lb-btn-hover: rgba(255, 255, 255, 0.22);
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
+
+  --lb-bg: #0a0a0d;
+  --lb-glass: rgba(22, 22, 26, 0.64);
+  --lb-border: rgba(255, 255, 255, 0.16);
+  --lb-ink: #f5f5f7;
+  --lb-muted: rgba(235, 235, 245, 0.64);
+  --lb-btn: rgba(255, 255, 255, 0.14);
+  --lb-btn-hover: rgba(255, 255, 255, 0.24);
+
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --gap: 8px;
-  --radius: 10px;
-  --shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
+  --gap: 10px;
+  --radius: 14px;
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--glass-highlight);
+  --shadow-tile: 0 4px 16px rgba(0, 0, 0, 0.06), inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
   color-scheme: light;
 }
+
 :root[data-theme="dark"] {
-  --bg: #121214;
-  --bar-bg: rgba(18, 18, 20, 0.78);
-  --surface: #1f1f22;
-  --surface-2: #2c2c30;
+  --bg: #0c0c0f;
+  --glass-bg: rgba(28, 28, 32, 0.60);
+  --glass-bar: rgba(24, 24, 28, 0.66);
+  --glass-card: rgba(34, 34, 40, 0.52);
+  --glass-pill: rgba(58, 58, 66, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-line: rgba(255, 255, 255, 0.10);
+  --glass-highlight: rgba(255, 255, 255, 0.10);
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-2: rgba(255, 255, 255, 0.14);
   --ink: #f5f5f7;
-  --muted: #98989d;
-  --line: rgba(255, 255, 255, 0.12);
-  --accent: #ff375f;
-  --accent-hover: #ff5a7a;
-  --accent-ink: #ffffff;
-  --tile: #1c1c1f;
+  --muted: #98989f;
+  --tile: rgba(255, 255, 255, 0.06);
   --danger: #ff6b78;
-  --danger-bg: #331a1d;
-  --info-bg: #1f1f22;
-  --shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  --danger-bg: rgba(68, 24, 30, 0.75);
+  --shadow-glass: 0 12px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--glass-highlight);
+  --shadow-tile: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
   color-scheme: dark;
 }
 
@@ -74,15 +90,49 @@ try {
 html.lb-open { overflow: hidden; }
 body {
   margin: 0;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font: 400 15px/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 img { max-width: 100%; }
 button, input, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--dyn-accent); outline-offset: 2px; }
+
+/* ---------- Ambient Dominant-Color Mesh + Matte Glass Frost Layer ---------- */
+.ambient {
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 54% at 14% 8%, rgba(var(--dom-rgb), 0.34) 0%, rgba(var(--dom-rgb), 0.08) 52%, transparent 82%),
+    radial-gradient(58% 52% at 86% 16%, rgba(var(--dom-2-rgb), 0.28) 0%, rgba(var(--dom-2-rgb), 0.06) 54%, transparent 84%),
+    radial-gradient(65% 58% at 52% 88%, rgba(var(--dom-rgb), 0.20) 0%, transparent 78%);
+  filter: blur(44px) saturate(145%);
+  transform: translate3d(0, 0, 0);
+}
+:root[data-theme="dark"] .ambient {
+  background:
+    radial-gradient(62% 54% at 14% 8%, rgba(var(--dom-rgb), 0.36) 0%, rgba(var(--dom-rgb), 0.09) 52%, transparent 82%),
+    radial-gradient(58% 52% at 86% 16%, rgba(var(--dom-2-rgb), 0.30) 0%, rgba(var(--dom-2-rgb), 0.07) 54%, transparent 84%),
+    radial-gradient(65% 58% at 52% 88%, rgba(var(--dom-rgb), 0.22) 0%, transparent 78%);
+  filter: blur(52px) saturate(155%);
+}
+/* Subtle matte grain/frost diffusion overlay so glass layers feel tactile */
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.22), transparent 70%);
+  opacity: 0.65;
+}
+:root[data-theme="dark"] .ambient::after {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
+}
 
 .wrap {
   width: 100%;
@@ -96,34 +146,70 @@ button, input, select { font: inherit; color: inherit; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 36px; padding: 0 16px;
-  border-radius: 999px; border: 0;
-  background: var(--surface-2); color: var(--ink);
-  font-weight: 600; font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: var(--ink);
+  font-weight: 600; font-size: 14px; letter-spacing: -0.01em;
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04), inset 0 1px 0 var(--glass-highlight);
+  transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.btn:hover:not(:disabled) { background: var(--line); }
-.btn:active:not(:disabled) { transform: scale(0.98); }
-.btn.primary { background: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn.soft { color: var(--accent); }
+.btn:hover:not(:disabled) {
+  background: var(--glass-pill);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--glass-highlight);
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn.primary {
+  background: var(--dyn-accent);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--dyn-accent-ink);
+  box-shadow: 0 6px 20px rgba(var(--dom-rgb), 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--dyn-accent-hover);
+  box-shadow: 0 8px 24px rgba(var(--dom-rgb), 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
 .btn:disabled { opacity: 0.55; cursor: progress; }
-.btn.icon { width: 36px; padding: 0; background: transparent; color: var(--muted); }
-.btn.icon:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.btn.icon {
+  width: 36px; padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--muted);
+}
+.btn.icon:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
 .btn.tall { height: 40px; }
-.btn.hero-btn { height: 40px; padding: 0 20px; font-size: 15px; }
-.btn.small { height: 34px; padding: 0 14px; }
+.btn.hero-btn { height: 42px; padding: 0 22px; font-size: 15px; }
+.btn.small { height: 32px; padding: 0 13px; font-size: 13px; }
 .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .btn svg.solid { fill: currentColor; stroke: none; }
 
 input[type="text"], input[type="password"], select {
   width: 100%; min-width: 0; height: 40px; padding: 0 12px;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  background: var(--glass-pill);
+  border: 1px solid var(--glass-line);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-input::placeholder { color: var(--muted); opacity: 0.8; }
-input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--accent); }
+input::placeholder { color: var(--muted); opacity: 0.75; }
+input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--dyn-accent); }
 
-/* ---------- Owner setup panel (hidden in client view) ---------- */
-.setup { background: var(--surface); border-bottom: 1px solid var(--line); }
+/* ---------- Owner setup panel (matte glass drawer, hidden in client view) ---------- */
+.setup {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  border-bottom: 1px solid var(--glass-line);
+}
 .setup > summary {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px;
   padding: 12px max(20px, env(safe-area-inset-left, 0px)); cursor: pointer; list-style: none;
@@ -132,7 +218,7 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .setup > summary::-webkit-details-marker { display: none; }
 .setup > summary::before { content: "▸"; color: var(--muted); font-size: 12px; transition: transform 0.15s ease; }
 .setup[open] > summary::before { transform: rotate(90deg); }
-.sum-title { font-weight: 600; }
+.sum-title { font-weight: 600; font-size: 14px; }
 .sum-hint { color: var(--muted); font-size: 13px; }
 .setup-in { padding-bottom: 18px; }
 .controls { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
@@ -142,145 +228,282 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .metarow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .sub { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+.check input { width: 16px; height: 16px; accent-color: var(--dyn-accent); margin: 0; }
 .share { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
 .share-row { display: flex; gap: 8px; }
 .share-row input { flex: 1 1 auto; font-family: var(--font-mono); font-size: 13px; }
 .share p { margin: 0; font-size: 13px; max-width: 80ch; }
 .setup-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; font-size: 13px; color: var(--muted); }
 .pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px;
-  border: 1px solid var(--line); font-size: 12px; color: var(--muted); background: var(--bg);
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 99px;
+  border: 1px solid var(--glass-line); font-size: 12px; font-weight: 500; color: var(--muted); background: var(--glass-pill);
 }
 .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .pill.live { color: var(--ink); }
-.pill.live::before { background: var(--accent); }
+.pill.live::before { background: var(--dyn-accent); }
 body.locked .setup { display: none; }
 
-/* ---------- Title block (album-page style) ---------- */
-.hero { padding: clamp(28px, 6vw, 64px) 0 clamp(18px, 3vw, 28px); }
+/* ---------- Title block (Apple Music album header style) ---------- */
+.hero { padding: clamp(28px, 5vw, 56px) 0 clamp(20px, 3vw, 28px); }
+.hero-card {
+  padding: clamp(22px, 3.6vw, 36px);
+  border-radius: 24px;
+  background: var(--glass-card);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  backdrop-filter: blur(32px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
 .hero h1 {
-  margin: 0; font-size: clamp(30px, 5.4vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em;
+  margin: 0; font-size: clamp(30px, 5.2vw, 52px); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
-.hero-by { margin: 6px 0 0; font-size: clamp(18px, 2.6vw, 24px); font-weight: 500; color: var(--accent); letter-spacing: -0.01em; }
-.hero-sub { margin: 4px 0 0; max-width: 60ch; font-size: clamp(14px, 1.8vw, 16px); font-weight: 500; color: var(--muted); }
-.hero-meta { margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.hero-by {
+  margin: 6px 0 0; font-size: clamp(18px, 2.5vw, 24px); font-weight: 600;
+  color: var(--dyn-accent); letter-spacing: -0.015em;
+  transition: color 0.35s ease;
+}
+.hero-sub { margin: 6px 0 0; max-width: 62ch; font-size: clamp(14px, 1.7vw, 16px); font-weight: 400; color: var(--muted); }
+.hero-meta { margin: 10px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .count { font-variant-numeric: tabular-nums; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 
-/* Download menu */
-.dlwrap { position: relative; }
-.dlmenu {
-  position: absolute; left: 0; top: calc(100% + 8px); z-index: 30;
-  min-width: 270px; max-width: calc(100vw - 28px); padding: 6px;
-  background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
-}
-.dlmenu button {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 10px 12px;
-  background: transparent; border: 0; border-radius: 9px; text-align: left; cursor: pointer;
-}
-.dlmenu button:hover:not(:disabled) { background: var(--surface); }
-.dlmenu button:disabled { opacity: 0.5; cursor: progress; }
-.dlmenu b { font-size: 14px; font-weight: 600; }
-.dlmenu span { font-size: 12.5px; color: var(--muted); }
-
-/* ---------- Toolbar ---------- */
+/* ---------- Sticky Matte Glass Toolbar ---------- */
 .toolbar {
   position: sticky; top: 0; z-index: 10;
-  background: var(--bar-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--line);
+  background: var(--glass-bar);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border-top: 1px solid var(--glass-line);
+  border-bottom: 1px solid var(--glass-line);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
 }
-.tb-in { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; }
+.tb-in { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding-block: 9px; }
 .tb-left, .tb-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border-radius: 9px; }
+.seg {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--glass-line);
+  border-radius: 10px;
+}
 .seg button {
   display: grid; place-items: center; width: 36px; height: 28px; padding: 0;
   border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 .seg button:hover { color: var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
-.seg svg, .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.seg button[aria-pressed="true"] {
+  background: var(--glass-pill);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12), inset 0 1px 0 var(--glass-highlight);
+}
+.seg svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sizer { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .sizer svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .sizer .sm { width: 12px; height: 12px; }
-.sizer input[type="range"] { width: 120px; height: 24px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; background: transparent; border: 0; }
+.sizer input[type="range"] {
+  width: 120px; height: 24px; margin: 0; padding: 0;
+  accent-color: var(--dyn-accent); cursor: pointer; background: transparent; border: 0; box-shadow: none;
+}
 .toolbar select {
-  width: auto; height: 34px; border: 0; background-color: var(--surface); border-radius: 999px;
+  width: auto; height: 34px;
+  border: 1px solid var(--glass-line);
+  background-color: var(--glass-pill);
+  border-radius: 999px;
   padding: 0 14px; font-size: 13.5px; font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
 }
 :root[data-theme="dark"] .theme-moon, :root:not([data-theme="dark"]) .theme-sun { display: none; }
 
-/* ---------- Notices, loading, download panel ---------- */
-.notice { margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--info-bg); border: 1px solid var(--line); }
+/* ---------- Notices & Loading ---------- */
+.notice {
+  margin: 18px 0 0; padding: 14px 18px; border-radius: 16px;
+  background: var(--glass-card);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
 .notice strong { display: block; font-weight: 600; }
 .notice p { margin: 2px 0 0; color: var(--muted); max-width: 72ch; }
-.notice.error { background: var(--danger-bg); border-color: var(--danger); }
+.notice.error { background: var(--danger-bg); border-color: rgba(215, 0, 21, 0.35); }
 .notice.error strong { color: var(--danger); }
 .loading { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 90px 0; color: var(--muted); }
 .empty { padding: 80px 0; text-align: center; color: var(--muted); }
 .empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
 .spinner {
   width: 26px; height: 26px; flex: none;
-  border: 3px solid var(--line); border-top-color: var(--accent);
+  border: 3px solid var(--surface-2); border-top-color: var(--dyn-accent);
   border-radius: 50%; animation: spin 0.8s linear infinite;
 }
 .spinner.small { width: 14px; height: 14px; border-width: 2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.dlpanel {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 60;
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  width: min(580px, calc(100vw - 24px)); padding: 12px 14px;
-  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: var(--shadow);
-}
-.dl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-size: 14px; }
-.dl-top span { min-width: 0; }
-.dl-btns { display: flex; gap: 8px; flex: none; }
-.dl-track { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-.dl-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s ease; }
-body.nodl .dl, body.nodl #lbDownload { display: none; }
+body.nodl .tile-dl, body.nodl #lbDownload { display: none !important; }
 
 /* ---------- Gallery layouts ---------- */
-.gallery { padding-block: 16px max(56px, env(safe-area-inset-bottom, 0px)); }
+.gallery { padding-block: 18px max(60px, env(safe-area-inset-bottom, 0px)); }
 .grid.rows .row { display: flex; gap: var(--gap); margin-bottom: var(--gap); }
 .grid.rows .tile { width: auto; min-width: 0; }
 .grid.sq { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sq, 200px), 1fr)); gap: var(--gap); }
 .grid.sq .tile { aspect-ratio: 1 !important; }
 .grid.cols { display: flex; gap: var(--gap); align-items: flex-start; }
 .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+
 .tile {
   position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden;
   border-radius: var(--radius); background: var(--tile); cursor: pointer;
   contain: layout style paint;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-tile);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .tile img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  opacity: 0; transition: opacity 0.35s ease;
+  opacity: 0; transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tile.ready img { opacity: 1; }
 .tile.broken::after {
   content: "Preview unavailable"; position: absolute; inset: 0; display: grid; place-items: center;
   font-size: 12px; color: var(--muted);
 }
+
+/* Filename caption on hover */
 .tile .cap {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 28px 52px 11px 13px;
   font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--cap-ink); text-align: left;
-  background: linear-gradient(to top, var(--cap-scrim), transparent);
+  background: linear-gradient(to top, var(--cap-scrim) 0%, rgba(0, 0, 0, 0.24) 55%, transparent 100%);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
   opacity: 0; transition: opacity 0.2s ease;
 }
-@media (hover: hover) {
-  .tile:hover { transform: scale(1.015); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); z-index: 1; }
-  .tile:hover .cap { opacity: 1; }
+
+/* Apple Music style circular matte-glass corner download button */
+.tile-dl {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  background: rgba(24, 24, 28, 0.50);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease;
 }
+.tile-dl svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tile-dl .dl-spin {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+.tile-dl.saving {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  cursor: progress;
+}
+.tile-dl.saved {
+  background: rgba(48, 209, 88, 0.85);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Desktop hover: reveal corner button and caption smoothly */
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    transform: translateY(-2px) scale(1.012);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.45);
+    z-index: 2;
+  }
+  .tile:hover .cap { opacity: 1; }
+  .tile-dl {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  .tile:hover .tile-dl,
+  .tile:focus-within .tile-dl {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .tile-dl:hover:not(.saving) {
+    background: var(--dyn-accent);
+    border-color: rgba(255, 255, 255, 0.45);
+    transform: scale(1.08);
+  }
+  .tile-dl:active:not(.saving) {
+    transform: scale(0.95);
+  }
+}
+
+/* Mobile & touch screens: permanently show the corner download button */
+@media (hover: none), (pointer: coarse) {
+  .tile-dl {
+    opacity: 1;
+    transform: scale(1);
+    width: 34px;
+    height: 34px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .tile-dl:active:not(.saving) {
+    background: var(--dyn-accent);
+    transform: scale(0.93);
+  }
+}
+
 .tile:focus-visible .cap { opacity: 1; }
 .tile:focus-visible { outline-offset: 2px; }
 
-/* ---------- Viewer ---------- */
+/* ---------- Global Floating Matte Glass Toast (for mobile/fallback download status) ---------- */
+.toast-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  z-index: 70;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(92vw, 500px);
+  padding: 10px 14px 10px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  background: rgba(28, 28, 32, 0.84);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.toast-bar .btn {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+  flex: none;
+}
+
+/* ---------- Full-Screen Viewer (Apple Music Now Playing Matte Glass) ---------- */
 .lb {
   position: fixed; inset: 0; z-index: 50;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
@@ -289,22 +512,72 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: max(14px, env(safe-area-inset-left, 0px));
   padding-right: max(14px, env(safe-area-inset-right, 0px));
+  overflow: hidden;
 }
+/* Dynamic ambient dominant-color glow inside the viewer */
+.lb-ambient {
+  position: absolute;
+  inset: -15%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 25% 25%, rgba(var(--dom-rgb), 0.44) 0%, transparent 75%),
+    radial-gradient(58% 54% at 78% 72%, rgba(var(--dom-2-rgb), 0.38) 0%, transparent 78%);
+  filter: blur(60px) saturate(160%);
+}
+.lb-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 14, 0.56);
+}
+.lb > *:not(.lb-ambient) { position: relative; z-index: 1; }
 .lb :focus-visible { outline-color: var(--lb-ink); }
-.lb-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
-.lb-meta { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-.lb-count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
-.lb-name { color: var(--lb-muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.lb-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 4px;
+}
+.lb-meta {
+  display: inline-flex; align-items: baseline; gap: 12px; min-width: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--lb-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--lb-border);
+}
+.lb-count { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.lb-name { color: var(--lb-muted); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-tools { display: flex; gap: 8px; flex: none; }
-.lb-zoom { display: flex; gap: 4px; margin-right: 6px; }
+.lb-zoom {
+  display: flex; gap: 2px; padding: 2px; margin-right: 4px;
+  border-radius: 999px;
+  background: var(--lb-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--lb-border);
+}
+.lb-zoom .lb-btn {
+  height: 34px; background: transparent; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.lb-zoom .lb-btn:hover { background: var(--lb-btn-hover); }
 .lb-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px;
-  border: 0; border-radius: 999px; background: var(--lb-btn); color: var(--lb-ink);
+  border: 1px solid var(--lb-border);
+  border-radius: 999px;
+  background: var(--lb-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  color: var(--lb-ink);
   font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
 }
 .lb-btn:hover { background: var(--lb-btn-hover); }
+.lb-btn:active { transform: scale(0.96); }
 .lb-btn.icon { width: 38px; padding: 0; }
-.lb-btn.level { min-width: 62px; padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lb-btn.level { min-width: 58px; padding: 0 8px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .lb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .lb-btn .pause, .lb-btn.on .play { display: none; }
 .lb-btn.on .pause { display: block; }
@@ -324,30 +597,40 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 .lb-stage .spinner { position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -13px; border-color: rgba(255,255,255,0.2); border-top-color: var(--lb-ink); }
 .lb-nav {
   position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
-  width: 46px; height: 46px; display: grid; place-items: center; padding: 0;
-  border: 0; border-radius: 50%; background: var(--lb-btn); color: var(--lb-ink); cursor: pointer;
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--lb-border);
+  border-radius: 50%;
+  background: var(--lb-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  color: var(--lb-ink); cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
 }
 .lb-nav:hover { background: var(--lb-btn-hover); }
-.lb-nav svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.lb-nav.prev { left: max(10px, env(safe-area-inset-left, 0px)); }
-.lb-nav.next { right: max(10px, env(safe-area-inset-right, 0px)); }
-.lb-strip { display: none; position: relative; gap: 6px; padding: 10px 0 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.fs { flex: none; width: 66px; height: 48px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #222; cursor: pointer; opacity: 0.5; }
+.lb-nav:active { transform: translateY(-50%) scale(0.95); }
+.lb-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lb-nav.prev { left: max(14px, env(safe-area-inset-left, 0px)); }
+.lb-nav.next { right: max(14px, env(safe-area-inset-right, 0px)); }
+
+.lb-strip {
+  display: none; position: relative; gap: 6px;
+  margin: 8px auto 12px;
+  padding: 6px;
+  max-width: 100%;
+  border-radius: 14px;
+  background: var(--lb-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--lb-border);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+.fs { flex: none; width: 62px; height: 44px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.08); cursor: pointer; opacity: 0.52; transition: opacity 0.16s ease, transform 0.16s ease; }
 .fs img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fs:hover { opacity: 0.9; }
 .fs[aria-current="true"] { opacity: 1; outline: 2px solid var(--lb-ink); outline-offset: 1px; }
-.lb-toast {
-  position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 3;
-  transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
-  width: max-content; max-width: min(92vw, 520px);
-  padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4;
-  background: rgba(40, 40, 40, 0.98); color: var(--lb-ink); border: 1px solid rgba(255,255,255,0.14);
-}
-.lb-toast .btn { height: 30px; padding: 0 12px; font-size: 13px; flex: none; }
 
 @media (min-width: 821px) {
   .lb-strip { display: flex; }
-  .lb-toast { bottom: 100px; }
 }
 @media (max-width: 820px) {
   .controls { grid-template-columns: minmax(0, 1fr); }
@@ -360,24 +643,25 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   .lb-zoom { display: none; } /* pinch and double-tap cover small screens */
 }
 @media (max-width: 640px) {
-  :root { --radius: 8px; }
+  :root { --radius: 10px; --gap: 7px; }
   .wrap { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .hero { padding-top: 18px; padding-bottom: 14px; }
+  .hero-card { padding: 18px 18px 20px; border-radius: 20px; }
   .tb-in { gap: 6px 10px; }
   .tb-left { gap: 10px; }
   .sizer input[type="range"] { width: 84px; }
   .sizer .sm { display: none; }
   .hero-actions .btn.hero-btn { flex: 1 1 auto; padding: 0 16px; }
-  .dlwrap { flex: 1 1 auto; display: flex; }
-  .dlwrap > .btn { flex: 1; }
-  .dlmenu { left: 0; right: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 2.4s; }
-  .tile, .tile img, .tile .cap, .lb-stage img, .lb-stage img.anim, .dl-fill { transition: none; }
+  .spinner, .tile-dl .dl-spin { animation-duration: 2.4s; }
+  .tile, .tile img, .tile .cap, .tile-dl, .lb-stage img, .lb-stage img.anim { transition: none; }
 }
 </style>
 </head>
 <body>
+
+<div class="ambient" aria-hidden="true"></div>
 
 <details id="setup" class="setup" open>
   <summary>
@@ -437,29 +721,21 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
 <header class="hero">
   <div class="wrap">
-    <h1 id="brandTitle">Gallery</h1>
-    <p id="brandBy" class="hero-by" hidden></p>
-    <p id="brandSub" class="hero-sub" hidden></p>
-    <p class="hero-meta"><span id="count" class="count"></span></p>
-    <div class="hero-actions">
-      <button id="slideshow" class="btn primary hero-btn" type="button" hidden>
-        <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        <span>Slideshow</span>
-      </button>
-      <div id="dlWrap" class="dlwrap dl" hidden>
-        <button id="dlBtn" class="btn soft hero-btn" type="button" aria-haspopup="menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-          <span>Download</span>
+    <div class="hero-card">
+      <h1 id="brandTitle">Gallery</h1>
+      <p id="brandBy" class="hero-by" hidden></p>
+      <p id="brandSub" class="hero-sub" hidden></p>
+      <p class="hero-meta"><span id="count" class="count"></span></p>
+      <div class="hero-actions">
+        <button id="slideshow" class="btn primary hero-btn" type="button" hidden>
+          <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <span>Slideshow</span>
         </button>
-        <div id="dlMenu" class="dlmenu" role="menu" hidden>
-          <button id="dlZip" type="button" role="menuitem"><b>All photos as ZIP</b><span>One file. Best for large galleries.</span></button>
-          <button id="dlFiles" type="button" role="menuitem"><b>All photos without ZIP</b><span>Separate image files. Save directly to your device.</span></button>
-        </div>
+        <a id="driveBtn" class="btn hero-btn" target="_blank" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          <span>Open in Drive</span>
+        </a>
       </div>
-      <a id="driveBtn" class="btn hero-btn" target="_blank" rel="noopener" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-        <span>Open in Drive</span>
-      </a>
     </div>
   </div>
 </header>
@@ -515,18 +791,10 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   <div class="gallery"><div id="grid" class="grid rows"></div></div>
 </main>
 
-<div id="dlPanel" class="dlpanel" hidden role="status">
-  <div class="dl-top">
-    <span id="dlText"></span>
-    <div class="dl-btns">
-      <button id="dlSave" class="btn primary small" type="button" hidden>Save</button>
-      <button id="dlCancel" class="btn small" type="button">Cancel</button>
-    </div>
-  </div>
-  <div class="dl-track"><div id="dlFill" class="dl-fill"></div></div>
-</div>
+<div id="toastBar" class="toast-bar" role="status" hidden></div>
 
 <div id="lb" class="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-ambient" aria-hidden="true"></div>
   <div class="lb-top">
     <div class="lb-meta">
       <span id="lbCount" class="lb-count"></span>
@@ -571,7 +839,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   <button id="lbNext" class="lb-nav next" type="button" aria-label="Next photo">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
   </button>
-  <div id="lbToast" class="lb-toast" role="status" hidden></div>
 </div>
 
 <script>
@@ -596,7 +863,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   };
 
   const API = 'https://www.googleapis.com/drive/v3/files';
-  const MB = 1024 * 1024;
   const SIZE_MIN = 0.6, SIZE_MAX = 1.8;
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -606,23 +872,20 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     shareNote: $('shareNote'), copyLink: $('copyLink'),
     gTitle: $('gTitle'), gSub: $('gSub'), byName: $('byName'),
     brandTitle: $('brandTitle'), brandSub: $('brandSub'), brandBy: $('brandBy'),
-    allowDl: $('allowDl'), dlWrap: $('dlWrap'), dlBtn: $('dlBtn'), dlMenu: $('dlMenu'),
-    dlZip: $('dlZip'), dlFiles: $('dlFiles'), dlPanel: $('dlPanel'),
-    dlText: $('dlText'), dlCancel: $('dlCancel'), dlSave: $('dlSave'), dlFill: $('dlFill'),
-    driveBtn: $('driveBtn'), lbDownload: $('lbDownload'),
+    allowDl: $('allowDl'), driveBtn: $('driveBtn'), lbDownload: $('lbDownload'),
     themeBtn: $('themeBtn'), slideshow: $('slideshow'),
     grid: $('grid'), loading: $('loading'), empty: $('empty'),
     notice: $('notice'), noticeTitle: $('noticeTitle'), noticeBody: $('noticeBody'),
     count: $('count'), pill: $('pill'), sync: $('sync'), syncSpin: $('syncSpin'),
+    toastBar: $('toastBar'),
     lb: $('lb'), lbStage: $('lbStage'), lbImg: $('lbImg'), lbSpin: $('lbSpin'), lbStrip: $('lbStrip'),
     lbCount: $('lbCount'), lbName: $('lbName'), lbOpen: $('lbOpen'),
     lbClose: $('lbClose'), lbPrev: $('lbPrev'), lbNext: $('lbNext'),
     lbZoomIn: $('lbZoomIn'), lbZoomOut: $('lbZoomOut'), lbZoomLevel: $('lbZoomLevel'),
-    lbPlay: $('lbPlay'), lbFull: $('lbFull'), lbToast: $('lbToast')
+    lbPlay: $('lbPlay'), lbFull: $('lbFull')
   };
   const layoutBtns = Array.from(document.querySelectorAll('[data-layout]'));
   const pageBlocks = ['.setup', '.hero', '.toolbar', 'main'].map((s) => document.querySelector(s));
-  const coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
   // Only settings may be remembered (if the box is ticked). The photo list is never stored.
   const store = {
@@ -658,22 +921,295 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const onAbort = () => { clearTimeout(t); reject(abortErr()); };
     if (signal) signal.addEventListener('abort', onAbort, { once: true });
   });
-  const fmtBytes = (n) => n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(2) + ' GB'
-    : n >= MB ? Math.round(n / MB) + ' MB'
-    : Math.max(1, Math.round(n / 1024)) + ' KB';
   const clampAr = (w, h) => Math.min(4, Math.max(0.25, (w / h) || 1.5));
   const clampSize = (v) => { v = parseFloat(v); return isFinite(v) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, v)) : 1; };
   const canAutoSave = () => !navigator.userActivation || navigator.userActivation.isActive;
 
-  const MIME_MAP = {
-    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
-    gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif',
-    bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', svg: 'image/svg+xml'
+  const DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+  const SPIN_ICON = '<span class="dl-spin" aria-hidden="true"></span>';
+
+  /* ---------------------------------------------------------------- Dominant Color Engine */
+
+  const paletteCache = new Map();
+  const palettePending = new Map();
+  const visibleTileIndices = new Set();
+
+  // Current and target RGB values for silky 60fps ambient transitions
+  const colorAnim = {
+    c1: [250, 45, 72],
+    c2: [142, 118, 255],
+    t1: [250, 45, 72],
+    t2: [142, 118, 255],
+    raf: 0
   };
-  function resolveMime(blob, name) {
-    if (blob && blob.type && blob.type.startsWith('image/')) return blob.type;
-    const ext = (name.split('.').pop() || '').toLowerCase();
-    return MIME_MAP[ext] || 'image/jpeg';
+
+  function hashColorPair(seedStr) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    const hue1 = h % 360;
+    const hue2 = (hue1 + 42) % 360;
+    return { c1: hslToRgb(hue1, 0.68, 0.54), c2: hslToRgb(hue2, 0.62, 0.58) };
+  }
+
+  function hslToRgb(h, s, l) {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h = 0;
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+    return [h, s, l];
+  }
+
+  function samplePixelsFromImage(img) {
+    const size = 24;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, size, size);
+    const data = ctx.getImageData(0, 0, size, size).data;
+
+    const buckets = new Map();
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const lum = (max + min) * 0.5;
+      const sat = max === 0 ? 0 : (max - min) / max;
+      const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+      let entry = buckets.get(key);
+      if (!entry) {
+        entry = { r: 0, g: 0, b: 0, count: 0, sat, lum };
+        buckets.set(key, entry);
+      }
+      entry.r += r;
+      entry.g += g;
+      entry.b += b;
+      entry.count++;
+    }
+    if (!buckets.size) return null;
+
+    const scored = [];
+    buckets.forEach((v) => {
+      const r = Math.round(v.r / v.count);
+      const g = Math.round(v.g / v.count);
+      const b = Math.round(v.b / v.count);
+      // Down-weight extreme whites/blacks so ambient colors feel lush like Apple Music
+      const midWeight = (v.lum > 18 && v.lum < 240) ? 1.0 : 0.22;
+      const score = v.count * midWeight * (1 + v.sat * 2.6);
+      scored.push({ rgb: [r, g, b], score });
+    });
+    scored.sort((a, b) => b.score - a.score);
+
+    const c1 = scored[0].rgb;
+    let c2 = null;
+    for (let i = 1; i < scored.length; i++) {
+      const cand = scored[i].rgb;
+      const dist = Math.hypot(c1[0] - cand[0], c1[1] - cand[1], c1[2] - cand[2]);
+      if (dist > 44) { c2 = cand; break; }
+    }
+    if (!c2) {
+      const [h, s, l] = rgbToHsl(c1[0], c1[1], c1[2]);
+      c2 = hslToRgb((h + 36) % 360, Math.min(0.85, Math.max(0.35, s)), Math.min(0.72, Math.max(0.32, l)));
+    }
+    return { c1, c2 };
+  }
+
+  function loadProbeImage(url, useCors) {
+    return new Promise((resolve, reject) => {
+      const im = new Image();
+      if (useCors) im.crossOrigin = 'anonymous';
+      im.decoding = 'async';
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('probe failed'));
+      im.src = url;
+    });
+  }
+
+  async function getPhotoPalette(p) {
+    if (!p) return { c1: [250, 45, 72], c2: [142, 118, 255] };
+    if (paletteCache.has(p.id)) return paletteCache.get(p.id);
+    if (palettePending.has(p.id)) return palettePending.get(p.id);
+
+    const task = (async () => {
+      const candidates = [];
+      if (p.art) {
+        candidates.push({ url: p.art, cors: false });
+      } else {
+        if (p.link) candidates.push({ url: p.link.replace(/=s\d+$/, '=w64'), cors: true });
+        candidates.push({ url: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.id) + '&sz=w64', cors: true });
+      }
+      for (const c of candidates) {
+        try {
+          const im = await loadProbeImage(c.url, c.cors);
+          const pal = samplePixelsFromImage(im);
+          if (pal) {
+            paletteCache.set(p.id, pal);
+            return pal;
+          }
+        } catch { /* try next source */ }
+      }
+      const fallback = hashColorPair(p.id + p.name);
+      paletteCache.set(p.id, fallback);
+      return fallback;
+    })().finally(() => {
+      palettePending.delete(p.id);
+    });
+
+    palettePending.set(p.id, task);
+    return task;
+  }
+
+  function applyAmbientColors(c1, c2) {
+    const root = document.documentElement;
+    root.style.setProperty('--dom-rgb', c1[0] + ', ' + c1[1] + ', ' + c1[2]);
+    root.style.setProperty('--dom-2-rgb', c2[0] + ', ' + c2[1] + ', ' + c2[2]);
+
+    // Derive crisp, readable Apple-style accent colors from the dominant tone
+    const [h, s] = rgbToHsl(c1[0], c1[1], c1[2]);
+    const isDark = theme() === 'dark';
+    const sat = s < 0.12 ? 0.08 : Math.min(0.88, Math.max(0.58, s * 1.15));
+    const lum = isDark ? 0.60 : 0.46;
+    const lumHover = isDark ? 0.67 : 0.40;
+    const acc = hslToRgb(h, sat, lum);
+    const accHov = hslToRgb(h, sat, lumHover);
+    root.style.setProperty('--dyn-accent', 'rgb(' + acc[0] + ',' + acc[1] + ',' + acc[2] + ')');
+    root.style.setProperty('--dyn-accent-hover', 'rgb(' + accHov[0] + ',' + accHov[1] + ',' + accHov[2] + ')');
+  }
+
+  function animateAmbientTo(targetC1, targetC2) {
+    colorAnim.t1 = targetC1.slice();
+    colorAnim.t2 = targetC2.slice();
+    if (colorAnim.raf) return;
+    const stepAnim = () => {
+      let done = true;
+      for (let i = 0; i < 3; i++) {
+        const d1 = colorAnim.t1[i] - colorAnim.c1[i];
+        const d2 = colorAnim.t2[i] - colorAnim.c2[i];
+        if (Math.abs(d1) > 0.4 || Math.abs(d2) > 0.4) {
+          colorAnim.c1[i] += d1 * 0.14;
+          colorAnim.c2[i] += d2 * 0.14;
+          done = false;
+        } else {
+          colorAnim.c1[i] = colorAnim.t1[i];
+          colorAnim.c2[i] = colorAnim.t2[i];
+        }
+      }
+      applyAmbientColors(colorAnim.c1.map(Math.round), colorAnim.c2.map(Math.round));
+      if (!done) colorAnim.raf = requestAnimationFrame(stepAnim);
+      else colorAnim.raf = 0;
+    };
+    colorAnim.raf = requestAnimationFrame(stepAnim);
+  }
+
+  let ambientSyncTimer = 0;
+  function scheduleGalleryAmbientUpdate() {
+    if (!el.lb.hidden) return; // lightbox controls ambient color while open
+    clearTimeout(ambientSyncTimer);
+    ambientSyncTimer = setTimeout(updateGalleryAmbientNow, 90);
+  }
+
+  async function updateGalleryAmbientNow() {
+    if (!el.lb.hidden || !photos.length) return;
+    let indices = Array.from(visibleTileIndices).sort((a, b) => a - b);
+    if (!indices.length) {
+      indices = photos.slice(0, 6).map((_, i) => i);
+    } else {
+      indices = indices.slice(0, 6);
+    }
+    const samplePhotos = indices.map((i) => photos[i]).filter(Boolean);
+    if (!samplePhotos.length) return;
+
+    const pals = await Promise.all(samplePhotos.map((p) => getPhotoPalette(p)));
+    if (!el.lb.hidden) return;
+
+    // Weight earlier visible photos slightly higher for a cohesive dominant atmosphere
+    let r1 = 0, g1 = 0, b1 = 0, r2 = 0, g2 = 0, b2 = 0, wSum = 0;
+    pals.forEach((pal, idx) => {
+      const w = 1 / (1 + idx * 0.35);
+      r1 += pal.c1[0] * w; g1 += pal.c1[1] * w; b1 += pal.c1[2] * w;
+      r2 += pal.c2[0] * w; g2 += pal.c2[1] * w; b2 += pal.c2[2] * w;
+      wSum += w;
+    });
+    animateAmbientTo(
+      [Math.round(r1 / wSum), Math.round(g1 / wSum), Math.round(b1 / wSum)],
+      [Math.round(r2 / wSum), Math.round(g2 / wSum), Math.round(b2 / wSum)]
+    );
+  }
+
+  async function updateLightboxAmbient(p) {
+    if (!p) return;
+    const pal = await getPhotoPalette(p);
+    if (el.lb.hidden || photos[lbIndex]?.id !== p.id) return;
+    animateAmbientTo(pal.c1, pal.c2);
+  }
+
+  const tileObserver = ('IntersectionObserver' in window)
+    ? new IntersectionObserver((entries) => {
+        let changed = false;
+        for (const entry of entries) {
+          const idx = Number(entry.target.dataset.idx);
+          if (!Number.isFinite(idx)) continue;
+          if (entry.isIntersecting) {
+            if (!visibleTileIndices.has(idx)) { visibleTileIndices.add(idx); changed = true; }
+          } else {
+            if (visibleTileIndices.delete(idx)) changed = true;
+          }
+        }
+        if (changed) scheduleGalleryAmbientUpdate();
+      }, { rootMargin: '80px 0px', threshold: 0.05 })
+    : null;
+
+  /* ---------------------------------------------------------------- Global Toast */
+
+  let toastTimer = 0;
+  function showToast(text, actionLabel, onAction) {
+    el.toastBar.replaceChildren();
+    const span = document.createElement('span');
+    span.textContent = text;
+    el.toastBar.appendChild(span);
+    if (actionLabel && onAction) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn primary';
+      btn.textContent = actionLabel;
+      btn.addEventListener('click', () => {
+        el.toastBar.hidden = true;
+        onAction();
+      });
+      el.toastBar.appendChild(btn);
+    }
+    el.toastBar.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.toastBar.hidden = true; }, actionLabel ? 15000 : 5000);
+  }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    el.toastBar.hidden = true;
   }
 
   /* ---------------------------------------------------------------- Drive error parsing */
@@ -798,7 +1334,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const m = f.imageMediaMetadata || {};
     let w = m.width || 1500, h = m.height || 1000;
     if (m.rotation % 2 === 1) [w, h] = [h, w];
-    // EXIF capture time looks like "2026:11:24 10:20:30"; fall back to the upload time.
     const shot = m.time ? String(m.time).replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T') : '';
     return {
       id: f.id, name: f.name, mime: f.mimeType || '', size: Number(f.size) || 0, w, h, ar: clampAr(w, h), real: !!(m.width && m.height),
@@ -815,9 +1350,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   const altFor = (p, w) => (!p.art && p.link) ? p.link.replace(/=s\d+$/, '=w' + w) : '';
   const byLong = (p, long) => p.w >= p.h ? long : Math.round(long * p.w / p.h);
 
-  const gapFor = (w) => w < 520 ? 6 : 10;
-  const rowTarget = (w) => (w < 520 ? 130 : w < 900 ? 190 : w < 1400 ? 240 : 280) * sizeK;
-  const sqMin = (w) => (w < 520 ? 104 : w < 900 ? 150 : 200) * sizeK;
+  const gapFor = (w) => w < 520 ? 7 : 10;
+  const rowTarget = (w) => (w < 520 ? 135 : w < 900 ? 195 : w < 1400 ? 245 : 285) * sizeK;
+  const sqMin = (w) => (w < 520 ? 108 : w < 900 ? 155 : 205) * sizeK;
   function columnCount(width) {
     const base = width < 520 ? 2 : width < 900 ? 3 : width < 1320 ? 4 : 5;
     return Math.max(1, Math.min(10, Math.round(base / sizeK)));
@@ -873,7 +1408,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       mode = 'live';
       lastLoad = Date.now();
       const sig = signature(next);
-      // Re-render only when something changed, so a background refresh never flickers or closes the viewer.
       if (sig !== lastSig) {
         lastSig = sig;
         photos = next;
@@ -888,7 +1422,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       }
     } catch (err) {
       if (isAbort(err)) return;
-      // A failed refresh keeps the photos already on screen; a failed first load shows the error.
       if (!(mode === 'live' && photos.length)) {
         mode = 'error';
         photos = [];
@@ -916,7 +1449,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
 
   function persistInputs() {
-    if (document.body.classList.contains('locked')) return; // client view never touches saved settings
+    if (document.body.classList.contains('locked')) return;
     const map = { 'dg.folder': el.folder, 'dg.key': el.key, 'dg.by': el.byName, 'dg.title': el.gTitle, 'dg.sub': el.gSub };
     Object.keys(map).forEach((k) => {
       if (el.remember.checked) store.set(k, map[k].value.trim()); else store.del(k);
@@ -938,9 +1471,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.count.textContent = n + (n === 1 ? ' photo' : ' photos');
     el.pill.textContent = mode === 'live' ? 'Live from Drive' : mode === 'error' ? 'Not loaded' : 'Sample frames';
     el.pill.className = 'pill' + (mode === 'live' ? ' live' : '');
-    const canDl = mode === 'live' && n > 0;
-    el.dlWrap.hidden = !canDl;
-    if (!canDl) closeDlMenu();
     el.slideshow.hidden = n === 0;
     updateDriveLink();
   }
@@ -974,6 +1504,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     if (remember) store.set('dg.theme', t);
     el.themeBtn.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
     el.themeBtn.title = el.themeBtn.getAttribute('aria-label');
+    applyAmbientColors(colorAnim.c1.map(Math.round), colorAnim.c2.map(Math.round));
   }
   el.themeBtn.addEventListener('click', () => setTheme(theme() === 'light' ? 'dark' : 'light'));
 
@@ -990,22 +1521,27 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   const signature = (list) => list.length + ':' + list.map((p) => p.id + p.name + p.size).join('|');
 
   function makeTile(p, i, w) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tile';
-    b.style.aspectRatio = String(p.ar);
-    b.setAttribute('aria-label', 'Open ' + p.name);
+    const card = document.createElement('div');
+    card.className = 'tile';
+    card.role = 'button';
+    card.tabIndex = 0;
+    card.dataset.idx = String(i);
+    card.style.aspectRatio = String(p.ar);
+    card.setAttribute('aria-label', 'Open ' + p.name);
 
     p.tsrc = srcFor(p, w);
     const img = new Image();
     img.alt = p.name;
     img.decoding = 'async';
     if (i < 8) img.fetchPriority = 'high'; else img.loading = 'lazy';
-    img.addEventListener('load', () => b.classList.add('ready'));
+    img.addEventListener('load', () => {
+      card.classList.add('ready');
+      if (i < 8) scheduleGalleryAmbientUpdate();
+    });
     img.addEventListener('error', () => {
       const alt = altFor(p, w);
       if (alt && img.dataset.alt !== '1') { img.dataset.alt = '1'; img.src = alt; }
-      else b.classList.add('broken');
+      else card.classList.add('broken');
     });
     img.src = p.tsrc;
 
@@ -1013,20 +1549,46 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     cap.className = 'cap';
     cap.textContent = p.name;
 
-    b.append(img, cap);
-    b.addEventListener('click', () => openLb(i));
-    return b;
+    const dlBtn = document.createElement('button');
+    dlBtn.type = 'button';
+    dlBtn.className = 'tile-dl';
+    dlBtn.setAttribute('aria-label', 'Download ' + p.name);
+    dlBtn.title = 'Download ' + p.name;
+    dlBtn.innerHTML = DL_ICON;
+    dlBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      downloadOne(p, dlBtn);
+    });
+    dlBtn.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+    });
+
+    card.append(img, cap, dlBtn);
+    card.addEventListener('click', () => openLb(i));
+    card.addEventListener('keydown', (e) => {
+      if (e.target === card && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        openLb(i);
+      }
+    });
+    return card;
   }
 
   function render() {
+    if (tileObserver) {
+      tiles.forEach((t) => tileObserver.unobserve(t));
+      visibleTileIndices.clear();
+    }
     thumbW = gridThumbW();
     tiles = photos.map((p, i) => makeTile(p, i, thumbW));
+    if (tileObserver) {
+      tiles.forEach((t) => tileObserver.observe(t));
+    }
     layout();
     updateStatus();
+    scheduleGalleryAmbientUpdate();
   }
 
-  // Rows: fill each row to the full width at about the target height. Grid: square crops.
-  // Columns: each photo goes into the currently shortest column.
   function layout() {
     const gw = el.grid.clientWidth || window.innerWidth;
     lastW = gw;
@@ -1050,7 +1612,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
         const row = document.createElement('div');
         row.className = 'row';
         for (const i of cur) { tiles[i].style.flex = photos[i].ar + ' 1 0%'; row.appendChild(tiles[i]); }
-        if (!full) row.style.maxWidth = Math.round(sum * T + gap * (cur.length - 1)) + 'px'; // last row keeps its natural size
+        if (!full) row.style.maxWidth = Math.round(sum * T + gap * (cur.length - 1)) + 'px';
         rows.push(row);
         cur = []; sum = 0;
       };
@@ -1086,7 +1648,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     rzFrame = requestAnimationFrame(() => {
       const w = el.grid.clientWidth;
       if (!w || w === lastW) return;
-      // If tiles got bigger, rebuild with sharper thumbnails; otherwise just reflow.
       if (photos.length && gridThumbW() > thumbW) render(); else layout();
     });
   }
@@ -1102,7 +1663,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
   layoutBtns.forEach((b) => b.addEventListener('click', () => { if (b.dataset.layout !== view) setView(b.dataset.layout, true); }));
 
-  // Photo size slider: scales row height, square size and column count together.
   let sizeFrame = 0;
   function applySize(remember) {
     sizeK = clampSize(el.size.value);
@@ -1115,9 +1675,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   el.size.addEventListener('input', () => applySize(true));
   el.size.addEventListener('dblclick', () => { el.size.value = '1'; applySize(true); });
 
-  /* ---------------------------------------------------------------- Viewer
-     The viewer owns one browser history entry while it is open, so the Back button (or a phone's back
-     swipe) closes the viewer and returns to the gallery instead of leaving the page. */
+  /* ---------------------------------------------------------------- Viewer */
 
   const pad = (n) => String(n).padStart(2, '0');
   function setBackgroundInert(on) { pageBlocks.forEach((n) => { if (n) n.inert = on; }); }
@@ -1126,7 +1684,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   function openLb(i) {
     lbIndex = i;
     if (el.lb.hidden && !inLbState()) {
-      try { history.pushState({ lb: 1 }, ''); } catch { /* history unavailable (sandboxed preview) */ }
+      try { history.pushState({ lb: 1 }, ''); } catch { /* history unavailable */ }
     }
     el.lb.hidden = false;
     document.documentElement.classList.add('lb-open');
@@ -1135,7 +1693,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.lbStage.focus({ preventScroll: true });
   }
 
-  // fromPop is true when the browser's own Back already moved the history.
   function closeLb(fromPop) {
     if (el.lb.hidden) return;
     setPlaying(false);
@@ -1147,10 +1704,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     document.documentElement.classList.remove('lb-open');
     setBackgroundInert(false);
     el.lbImg.removeAttribute('src');
-    el.lbToast.hidden = true;
     const t = tiles[lbIndex];
     if (t && t.isConnected) t.focus({ preventScroll: true });
-    // Closed with the X button, Esc or the backdrop: step the history back so it stays in sync.
+    scheduleGalleryAmbientUpdate();
     if (fromPop !== true && inLbState()) { try { history.back(); } catch { /* ignore */ } }
   }
   window.addEventListener('popstate', () => { if (!el.lb.hidden) closeLb(true); });
@@ -1167,7 +1723,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     markStrip();
   }
 
-  // Filmstrip along the bottom (computers only). It reuses the grid thumbnails, so it costs no extra downloads.
   let stripSig = '';
   const stripShown = () => window.innerWidth > 820;
   function buildStrip() {
@@ -1211,12 +1766,12 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const p = photos[lbIndex];
     if (!p) return;
     updateLbCounter();
+    updateLightboxAmbient(p);
     resetZoom(false);
     clearPreloads();
     const token = ++lbToken;
     const w = viewW(p);
 
-    // Show the already-loaded grid thumbnail straight away, then swap in the sharper version.
     el.lbImg.src = p.tsrc || srcFor(p, 480);
     el.lbImg.classList.add('soft');
     el.lbSpin.hidden = false;
@@ -1237,7 +1792,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     };
     hi.src = srcFor(p, w);
 
-    // Warm the neighbours so arrow-key browsing feels instant (skipped on Data Saver).
     const saver = navigator.connection && navigator.connection.saveData;
     if (photos.length > 1 && !saver) {
       [1, -1].forEach((d) => {
@@ -1262,28 +1816,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const i = id ? photos.findIndex((p) => p.id === id) : -1;
     if (i < 0) closeLb();
     else { lbIndex = i; stripSig = ''; updateLbCounter(); }
-  }
-
-  let toastTimer = 0;
-  function toast(text, actionLabel, onAction) {
-    el.lbToast.replaceChildren();
-    const span = document.createElement('span');
-    span.textContent = text;
-    el.lbToast.appendChild(span);
-    if (actionLabel && onAction) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn primary';
-      btn.textContent = actionLabel;
-      btn.addEventListener('click', () => {
-        el.lbToast.hidden = true;
-        onAction();
-      });
-      el.lbToast.appendChild(btn);
-    }
-    el.lbToast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.lbToast.hidden = true; }, actionLabel ? 15000 : 7000);
   }
 
   /* ---------- Slideshow and full screen ---------- */
@@ -1320,12 +1852,11 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   /* ---------- Zoom: wheel, pinch, double-tap/click, drag to pan, buttons and keys ---------- */
 
   const ZMIN = 1, ZMAX = 8;
-  const z = { s: 1, x: 0, y: 0 };      // scale and pan (px) applied to the photo around the stage centre
+  const z = { s: 1, x: 0, y: 0 };
   let hiFor = 0;
 
   const stageRect = () => el.lbStage.getBoundingClientRect();
 
-  // Size of the photo as it sits in the stage at zoom 1 (object-fit: contain).
   function fitSize() {
     const r = stageRect();
     const p = photos[lbIndex];
@@ -1355,7 +1886,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     if (zoomed) ensureHi();
   }
 
-  // Zoom to scale ns keeping the point (px, py), measured inside the stage, where it is.
   function zoomTo(ns, px, py, animate) {
     ns = Math.min(ZMAX, Math.max(ZMIN, ns));
     const r = stageRect();
@@ -1376,7 +1906,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     applyZoom(animate);
   }
 
-  // Once the viewer is zoomed in, quietly fetch a larger copy so detail stays sharp.
   function ensureHi() {
     const p = photos[lbIndex];
     if (!p || p.art || !p.real || Math.max(p.w, p.h) < 2600 || hiFor === lbToken) return;
@@ -1438,7 +1967,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
     const dx = e.clientX - p.sx, dy = e.clientY - p.sy;
     if (Math.hypot(dx, dy) <= 8) {
-      // A tap or click: two quick ones toggle zoom.
       const now = performance.now();
       if (now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 32) {
         lastTap.t = 0;
@@ -1448,7 +1976,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
         lastTap = { t: now, x: e.clientX, y: e.clientY };
       }
     } else if (z.s <= 1.001 && e.pointerType !== 'mouse' && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      step(dx < 0 ? 1 : -1); // swipe to the next or previous photo
+      step(dx < 0 ? 1 : -1);
     }
   }
   el.lbStage.addEventListener('pointerup', endPointer);
@@ -1469,7 +1997,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   el.lbClose.addEventListener('click', () => closeLb());
   el.lbPrev.addEventListener('click', () => step(-1));
   el.lbNext.addEventListener('click', () => step(1));
-  // Only the dark margin closes the viewer. A tap on the photo itself must not (it is how double-tap zoom starts).
   el.lb.addEventListener('click', (e) => { if (e.target === el.lb) closeLb(); });
 
   document.addEventListener('keydown', (e) => {
@@ -1497,7 +2024,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     }
   });
 
-  /* ---------------------------------------------------------------- Sample frames (shown until a real folder is loaded) */
+  /* ---------------------------------------------------------------- Sample frames */
 
   function rng(seed) {
     let s = seed >>> 0;
@@ -1516,12 +2043,12 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice">' +
       '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="hsl(' + hue + ',38%,62%)"/>' +
-      '<stop offset="1" stop-color="hsl(' + ((hue + 28) % 360) + ',55%,86%)"/></linearGradient></defs>' +
+      '<stop offset="0" stop-color="hsl(' + hue + ',48%,56%)"/>' +
+      '<stop offset="1" stop-color="hsl(' + ((hue + 34) % 360) + ',62%,82%)"/></linearGradient></defs>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#g)"/>' +
-      '<circle cx="' + Math.round(W * (0.2 + r() * 0.6)) + '" cy="' + Math.round(H * (0.22 + r() * 0.2)) + '" r="' + Math.round(Math.min(W, H) * 0.09) + '" fill="hsl(' + ((hue + 40) % 360) + ',70%,94%)" opacity="0.9"/>' +
-      ridge(0.72, 0.18, 'hsl(' + hue + ',22%,44%)') +
-      ridge(0.86, 0.14, 'hsl(' + hue + ',26%,26%)') +
+      '<circle cx="' + Math.round(W * (0.2 + r() * 0.6)) + '" cy="' + Math.round(H * (0.22 + r() * 0.2)) + '" r="' + Math.round(Math.min(W, H) * 0.09) + '" fill="hsl(' + ((hue + 40) % 360) + ',75%,92%)" opacity="0.9"/>' +
+      ridge(0.72, 0.18, 'hsl(' + hue + ',28%,42%)') +
+      ridge(0.86, 0.14, 'hsl(' + hue + ',32%,24%)') +
       '</svg>';
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
@@ -1553,10 +2080,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   el.form.addEventListener('submit', (e) => { e.preventDefault(); load(); });
   el.refresh.addEventListener('click', load);
 
-  /* ---------------------------------------------------------------- Download engine
-     Originals come straight from the Drive API (alt=media). Every request retries on rate limits and
-     network blips, shares one cool-down so parallel workers back off together, and turns Google's
-     error codes into messages a client can act on. */
+  /* ---------------------------------------------------------------- Single-Photo Download Engine */
 
   class DlError extends Error {
     constructor(code, text, o = {}) {
@@ -1566,10 +2090,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     }
   }
 
-  const MAX_TRIES = 5;
-  const WINDOW = 3;            // files downloaded in parallel while the ZIP / batch is written in order
-  let coolUntil = 0;
-
+  const MAX_TRIES = 4;
   const dlUrl = (p) => API + '/' + encodeURIComponent(p.id) + '?alt=media&supportsAllDrives=true&key=' + encodeURIComponent(currentKey);
   const directUcUrl = (p) => 'https://drive.google.com/uc?export=download&confirm=t&id=' + encodeURIComponent(p.id);
 
@@ -1581,7 +2102,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       return new DlError('quota', 'Google has paused downloads of these photos because the daily download limit was reached. Please try again in a few hours.', { fatal: true });
     }
     if (reason === 'cannotDownloadFile' || /cannot be downloaded|download.{0,24}(disabled|not allowed|restricted)/.test(msg)) {
-      return new DlError('blocked', 'Downloads are switched off for these photos. (Owner: in Drive open the folder’s Share settings and allow viewers and commenters to download, print and copy.)', { fatal: true });
+      return new DlError('blocked', 'Downloads are switched off for these photos. (Owner: in Drive open the folder’s Share settings and allow viewers to download.)', { fatal: true });
     }
     if (reason === 'dailyLimitExceeded' || reason === 'quotaExceeded' || /daily limit|quota exceeded/.test(msg)) {
       return new DlError('keyquota', 'The gallery’s Google API quota for today is used up. Please try again later.', { fatal: true });
@@ -1593,72 +2114,40 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       return new DlError('server', 'Google Drive had a temporary problem.', { retry: true, retryAfter });
     }
     if (reason === 'ipRefererBlocked' || /referer|referrer/.test(msg)) {
-      return new DlError('referer', 'The API key is restricted to other websites. (Owner: add this page’s address to the key’s HTTP referrer list.)', { fatal: true });
+      return new DlError('referer', 'The API key is restricted to other websites.', { fatal: true });
     }
     if (reason === 'keyInvalid' || reason === 'accessNotConfigured' || reason === 'SERVICE_DISABLED' || (status === 400 && /api key/.test(msg))) {
-      return new DlError('key', 'Google rejected the gallery’s API key, so downloads cannot start. (Owner: check the key and that the Drive API is enabled.)', { fatal: true });
+      return new DlError('key', 'Google rejected the gallery’s API key.', { fatal: true });
     }
     if (status === 404) return new DlError('missing', (p ? p.name + ' was not found in Drive.' : 'File not found.'));
     if (status === 403) {
-      return new DlError('forbidden', 'Google refused the download (403). The folder may not allow downloads, or sharing may have changed.', { fatal: true });
+      return new DlError('forbidden', 'Google refused the download (403). The folder may not allow downloads.', { fatal: true });
     }
     return new DlError('http', 'Google returned error ' + status + (p ? ' for ' + p.name : '') + '.');
   }
 
-  async function coolDown(signal) {
-    for (;;) {
-      throwIfAborted(signal);
-      const ms = coolUntil - Date.now();
-      if (ms <= 0) return;
-      await sleep(ms, signal);
-    }
-  }
-  async function penalize(attempt, retryAfter, signal) {
-    const wait = retryAfter ? retryAfter * 1000 : Math.min(1000 * 2 ** attempt, 10000) + Math.random() * 400;
-    coolUntil = Math.max(coolUntil, Date.now() + wait);
-    await coolDown(signal);
-  }
-
-  // Downloads one original into a Blob, reporting bytes as they arrive.
-  async function fetchBlob(p, signal, onBytes) {
+  async function fetchBlob(p, signal) {
     let lastErr = null;
     for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
       throwIfAborted(signal);
-      await coolDown(signal);
-      let got = 0;
       try {
         const res = await fetch(dlUrl(p), { signal });
         if (!res.ok) {
           const err = classify(await readApiError(res), p);
           if (!err.retry) throw err;
           lastErr = err;
-          await penalize(attempt, err.retryAfter, signal);
+          const wait = err.retryAfter ? err.retryAfter * 1000 : Math.min(800 * 2 ** attempt, 6000) + Math.random() * 300;
+          await sleep(wait, signal);
           continue;
-        }
-        if (res.body && res.body.getReader) {
-          const reader = res.body.getReader();
-          const chunks = [];
-          for (;;) {
-            throwIfAborted(signal);
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value);
-            got += value.length;
-            if (onBytes) onBytes(value.length);
-          }
-          throwIfAborted(signal);
-          return new Blob(chunks, { type: res.headers.get('content-type') || p.mime || 'application/octet-stream' });
         }
         const blob = await res.blob();
         throwIfAborted(signal);
-        if (onBytes) onBytes(blob.size);
         return blob;
       } catch (e) {
         if (isAbort(e) || (signal && signal.aborted)) throw abortErr();
-        if (onBytes && got) onBytes(-got);
         if (e instanceof DlError) throw e;
         lastErr = new DlError('network', 'Could not reach Google Drive. Check the connection.', { retry: true });
-        await penalize(attempt, 0, signal);
+        await sleep(Math.min(800 * 2 ** attempt, 6000), signal);
       }
     }
     throw lastErr || new DlError('unknown', 'The download failed.');
@@ -1688,28 +2177,71 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     a.remove();
   }
 
+  function setCornerBtnState(btn, state) {
+    if (!btn) return;
+    btn.classList.remove('saving', 'saved');
+    if (state === 'saving') {
+      btn.classList.add('saving');
+      btn.innerHTML = SPIN_ICON;
+    } else if (state === 'saved') {
+      btn.classList.add('saved');
+      btn.innerHTML = CHECK_ICON;
+      setTimeout(() => {
+        if (!btn.classList.contains('saving')) {
+          btn.classList.remove('saved');
+          btn.innerHTML = DL_ICON;
+        }
+      }, 1600);
+    } else {
+      btn.innerHTML = DL_ICON;
+    }
+  }
+
   const activeSingleDls = new Set();
-  async function downloadOne(p) {
-    if (!p || !p.view || activeSingleDls.has(p.id)) return;
+  async function downloadOne(p, cornerBtn) {
+    if (!p || activeSingleDls.has(p.id)) return;
+
+    // Sample frames (demo mode): export the generated SVG art directly
+    if (p.art) {
+      try {
+        const res = await fetch(p.art);
+        const blob = await res.blob();
+        saveBlob(blob, p.name.replace(/\.jpg$/i, '.svg'));
+        setCornerBtnState(cornerBtn, 'saved');
+      } catch { /* ignore */ }
+      return;
+    }
+
+    if (!p.view) return;
     activeSingleDls.add(p.id);
-    el.lbDownload.title = 'Saving ' + p.name + '…';
-    toast('Downloading ' + p.name + '…');
+    setCornerBtnState(cornerBtn, 'saving');
+    if (cornerBtn !== el.lbDownload) {
+      el.lbDownload.title = 'Saving ' + p.name + '…';
+    }
+    showToast('Downloading ' + p.name + '…');
+
     try {
       const blob = await fetchBlob(p, new AbortController().signal);
       if (canAutoSave()) {
         saveBlob(blob, p.name);
-        el.lbToast.hidden = true;
+        hideToast();
+        setCornerBtnState(cornerBtn, 'saved');
       } else {
-        toast(p.name + ' is ready.', 'Save', () => saveBlob(blob, p.name));
+        setCornerBtnState(cornerBtn, 'idle');
+        showToast(p.name + ' is ready.', 'Save', () => {
+          saveBlob(blob, p.name);
+          setCornerBtnState(cornerBtn, 'saved');
+        });
       }
     } catch (err) {
+      setCornerBtnState(cornerBtn, 'idle');
       if (err instanceof DlError && err.fatal) {
-        toast(err.text);
+        showToast(err.text);
       } else if (canAutoSave()) {
         openDirect(p);
-        toast('Opened Google Drive download for ' + p.name + '.');
+        showToast('Opened Google Drive download for ' + p.name + '.');
       } else {
-        toast('Tap to download ' + p.name + ' from Drive.', 'Download', () => openDirect(p));
+        showToast('Tap to download ' + p.name + ' from Drive.', 'Download', () => openDirect(p));
       }
     } finally {
       activeSingleDls.delete(p.id);
@@ -1717,621 +2249,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     }
   }
 
-  /* ---------- Streaming ZIP writer (no library, no size limit, ZIP64 when needed) ---------- */
-  /* ZIP-START */
-  const ZIP_LIMITS = { u32: 0xFFFFFFFF, u16: 0xFFFF };
-  const CRC_TABLE = (() => {
-    const t = new Uint32Array(256);
-    for (let n = 0; n < 256; n++) {
-      let c = n;
-      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-      t[n] = c >>> 0;
-    }
-    return t;
-  })();
-
-  async function crc32Blob(blob, signal) {
-    let c = 0xFFFFFFFF;
-    const CH = 4 * 1024 * 1024;
-    for (let o = 0; o < blob.size; o += CH) {
-      throwIfAborted(signal);
-      const u8 = new Uint8Array(await blob.slice(o, o + CH).arrayBuffer());
-      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
-    }
-    return (c ^ 0xFFFFFFFF) >>> 0;
-  }
-
-  function dosStamp(d) {
-    const y = Math.max(1980, d.getFullYear());
-    return {
-      time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
-      day: ((y - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
-    };
-  }
-  function put64(v, o, n) {
-    v.setUint32(o, n % 4294967296, true);
-    v.setUint32(o + 4, Math.floor(n / 4294967296), true);
-  }
-
-  // Collects the archive in memory (as Blob parts, which browsers can keep on disk).
-  class BlobSink {
-    constructor() { this.parts = []; this.pos = 0; }
-    async write(u8) { this.parts.push(u8); this.pos += u8.byteLength; }
-    async writeBlob(b) { this.parts.push(b); this.pos += b.size; }
-    async close() { return new Blob(this.parts, { type: 'application/zip' }); }
-    async abort() { this.parts = []; }
-  }
-  // Writes straight into a file the person picked (File System Access API): memory stays flat at any size.
-  class StreamSink {
-    constructor(writable) { this.w = writable; this.pos = 0; }
-    async write(u8) { await this.w.write(u8); this.pos += u8.byteLength; }
-    async writeBlob(b) { await this.w.write(b); this.pos += b.size; }
-    async close() { await this.w.close(); return null; }
-    async abort() {
-      try {
-        if (this.w && !this.w.locked) await this.w.abort();
-      } catch { /* ignore locked or already-closed stream */ }
-    }
-  }
-
-  class ZipWriter {
-    constructor(sink) { this.sink = sink; this.entries = []; this.enc = new TextEncoder(); }
-
-    async addFile(name, blob, date, signal) {
-      throwIfAborted(signal);
-      if (blob.size >= 0xFFFFFFFF) throw new RangeError('File too large for this ZIP writer: ' + name);
-      const crc = await crc32Blob(blob, signal);
-      throwIfAborted(signal);
-      const nameBytes = this.enc.encode(name);
-      const st = dosStamp(date);
-      const offset = this.sink.pos;
-      const buf = new Uint8Array(30 + nameBytes.length);
-      const v = new DataView(buf.buffer);
-      v.setUint32(0, 0x04034b50, true);
-      v.setUint16(4, 20, true);        // version needed
-      v.setUint16(6, 0x0800, true);    // UTF-8 names
-      v.setUint16(8, 0, true);         // stored, no compression (photos are already compressed)
-      v.setUint16(10, st.time, true);
-      v.setUint16(12, st.day, true);
-      v.setUint32(14, crc, true);
-      v.setUint32(18, blob.size, true);
-      v.setUint32(22, blob.size, true);
-      v.setUint16(26, nameBytes.length, true);
-      v.setUint16(28, 0, true);
-      buf.set(nameBytes, 30);
-      await this.sink.write(buf);
-      await this.sink.writeBlob(blob);
-      this.entries.push({ nameBytes, crc, size: blob.size, offset, time: st.time, day: st.day });
-    }
-
-    async finish(signal) {
-      throwIfAborted(signal);
-      const sink = this.sink;
-      const cdStart = sink.pos;
-      let cdSize = 0;
-      for (const e of this.entries) {
-        const z64 = e.offset >= ZIP_LIMITS.u32;
-        const extra = z64 ? 12 : 0;
-        const buf = new Uint8Array(46 + e.nameBytes.length + extra);
-        const v = new DataView(buf.buffer);
-        v.setUint32(0, 0x02014b50, true);
-        v.setUint16(4, z64 ? 45 : 20, true);
-        v.setUint16(6, z64 ? 45 : 20, true);
-        v.setUint16(8, 0x0800, true);
-        v.setUint16(10, 0, true);
-        v.setUint16(12, e.time, true);
-        v.setUint16(14, e.day, true);
-        v.setUint32(16, e.crc, true);
-        v.setUint32(20, e.size, true);
-        v.setUint32(24, e.size, true);
-        v.setUint16(28, e.nameBytes.length, true);
-        v.setUint16(30, extra, true);
-        v.setUint16(32, 0, true);
-        v.setUint16(34, 0, true);
-        v.setUint16(36, 0, true);
-        v.setUint32(38, 0, true);
-        v.setUint32(42, z64 ? 0xFFFFFFFF : e.offset, true);
-        buf.set(e.nameBytes, 46);
-        if (z64) {
-          const o = 46 + e.nameBytes.length;
-          v.setUint16(o, 0x0001, true);
-          v.setUint16(o + 2, 8, true);
-          put64(v, o + 4, e.offset);
-        }
-        await sink.write(buf);
-        cdSize += buf.length;
-      }
-
-      const n = this.entries.length;
-      const need64 = n >= ZIP_LIMITS.u16 || cdStart >= ZIP_LIMITS.u32 || cdSize >= ZIP_LIMITS.u32;
-      if (need64) {
-        const eocd64At = sink.pos;
-        const b = new Uint8Array(56 + 20);
-        const v = new DataView(b.buffer);
-        v.setUint32(0, 0x06064b50, true);
-        put64(v, 4, 44);
-        v.setUint16(12, 45, true);
-        v.setUint16(14, 45, true);
-        v.setUint32(16, 0, true);
-        v.setUint32(20, 0, true);
-        put64(v, 24, n);
-        put64(v, 32, n);
-        put64(v, 40, cdSize);
-        put64(v, 48, cdStart);
-        v.setUint32(56, 0x07064b50, true);
-        v.setUint32(60, 0, true);
-        put64(v, 64, eocd64At);
-        v.setUint32(72, 1, true);
-        await sink.write(b);
-      }
-      const end = new Uint8Array(22);
-      const ev = new DataView(end.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
-      ev.setUint16(8, need64 ? 0xFFFF : n, true);
-      ev.setUint16(10, need64 ? 0xFFFF : n, true);
-      ev.setUint32(12, need64 ? 0xFFFFFFFF : cdSize, true);
-      ev.setUint32(16, need64 ? 0xFFFFFFFF : cdStart, true);
-      ev.setUint16(20, 0, true);
-      await sink.write(end);
-    }
-  }
-  /* ZIP-END */
-
-  /* ---------- Download menu, panel and batch downloads ---------- */
-
-  function openDlMenu() { el.dlMenu.hidden = false; el.dlBtn.setAttribute('aria-expanded', 'true'); }
-  function closeDlMenu() { el.dlMenu.hidden = true; el.dlBtn.setAttribute('aria-expanded', 'false'); }
-  el.dlBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (el.dlBtn.disabled) return;
-    if (el.dlMenu.hidden) openDlMenu(); else closeDlMenu();
-  });
-  document.addEventListener('click', (e) => { if (!el.dlWrap.contains(e.target)) closeDlMenu(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.dlMenu.hidden) { closeDlMenu(); el.dlBtn.focus(); } });
-
-  const dl = { runId: 0, ctrl: null, received: 0, total: 0, done: 0, count: 0, note: '', paintAt: 0, hideTimer: 0 };
-
-  function paintDl(force, runId) {
-    if (runId !== undefined && runId !== dl.runId) return;
-    const now = performance.now();
-    if (!force && now - dl.paintAt < 120) return;
-    dl.paintAt = now;
-    if (!el.dlSave.hidden) return; // waiting for a tap: keep the "ready" message
-    const got = Math.max(0, Math.min(dl.received, dl.total || dl.received));
-    const frac = dl.total ? got / dl.total : (dl.count ? dl.done / dl.count : 0);
-    el.dlPanel.hidden = false;
-    el.dlText.textContent = 'Downloading ' + Math.min(dl.done + 1, dl.count) + ' of ' + dl.count + ' · ' +
-      fmtBytes(Math.max(0, dl.received)) + (dl.total ? ' of ' + fmtBytes(dl.total) : '') + (dl.note ? ' · ' + dl.note : '');
-    el.dlFill.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
-  }
-
-  // Keep the screen on while a download runs (phones otherwise pause the page when the screen dims).
-  let wakeLock = null;
-  async function keepAwake() {
-    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch { /* not allowed */ }
-  }
-  function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch { /* ignore */ } wakeLock = null; }
-
-  function lockDl(on) { el.dlZip.disabled = on; el.dlFiles.disabled = on; el.dlBtn.disabled = on; }
-
-  function beginDl(list, note) {
-    closeDlMenu();
-    if (dl.ctrl) { try { dl.ctrl.abort(); } catch { /* ignore */ } }
-    clearTimeout(dl.hideTimer);
-    coolUntil = 0;
-    const runId = ++dl.runId;
-    dl.ctrl = new AbortController();
-    dl.received = 0; dl.done = 0; dl.count = list.length; dl.note = note || '';
-    dl.total = list.reduce((s, p) => s + (p.size || 0), 0);
-    el.dlCancel.hidden = false;
-    el.dlSave.hidden = true;
-    el.dlSave.onclick = null;
-    lockDl(true);
-    hideNotice();
-    keepAwake();
-    paintDl(true, runId);
-    return { runId, signal: dl.ctrl.signal };
-  }
-
-  function endDl(text, runId) {
-    if (runId !== undefined && runId !== dl.runId) return;
-    el.dlPanel.hidden = false;
-    el.dlText.textContent = text;
-    el.dlFill.style.width = '100%';
-    el.dlCancel.hidden = true;
-    el.dlSave.hidden = true;
-    el.dlSave.onclick = null;
-    dl.ctrl = null;
-    lockDl(false);
-    releaseAwake();
-    clearTimeout(dl.hideTimer);
-    dl.hideTimer = setTimeout(() => { if (!dl.ctrl) el.dlPanel.hidden = true; }, 12000);
-  }
-
-  function cancelDl() {
-    const activeCtrl = dl.ctrl;
-    dl.runId++;
-    dl.ctrl = null;
-    if (activeCtrl) { try { activeCtrl.abort(); } catch { /* ignore */ } }
-    endDl('Download cancelled.');
-  }
-
-  function failDl(err, runId) {
-    if (runId !== undefined && runId !== dl.runId) return;
-    if (dl.ctrl) { try { dl.ctrl.abort(); } catch { /* ignore */ } }
-    if (isAbort(err)) { endDl('Download cancelled.', runId); return; }
-    endDl('Download stopped.', runId);
-    const text = err instanceof DlError ? err.text : (err && err.message ? err.message : 'Something went wrong.');
-    showNotice('error', 'The download did not finish', text);
-  }
-
-  function failedSummary(failed) {
-    return failed.length + (failed.length === 1 ? ' photo' : ' photos') + ' could not be downloaded. ' + failed[0].why;
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && dl.ctrl) keepAwake(); });
-
-  // Shows a Save button in the download bar and waits for a real tap/click so browsers never block the save.
-  function waitForTap(signal, runId, label, text, onTap) {
-    if (signal.aborted || runId !== dl.runId) return Promise.reject(abortErr());
-    return new Promise((resolve, reject) => {
-      const finish = () => {
-        el.dlSave.hidden = true;
-        el.dlSave.onclick = null;
-        signal.removeEventListener('abort', onAbort);
-      };
-      const onAbort = () => { finish(); reject(abortErr()); };
-      el.dlText.textContent = text;
-      el.dlFill.style.width = '100%';
-      el.dlSave.textContent = label;
-      el.dlSave.hidden = false;
-      el.dlPanel.hidden = false;
-      el.dlSave.onclick = async () => {
-        finish();
-        try {
-          await onTap();
-          resolve();
-        } catch (err) {
-          reject(err);
-        }
-      };
-      signal.addEventListener('abort', onAbort, { once: true });
-    });
-  }
-
-  const zipSlug = () => {
-    const s = (el.gTitle.value.trim() || folderName || 'photos').replace(/[^\w -]+/g, '').trim().replace(/\s+/g, '-').slice(0, 60);
-    return s || 'photos';
-  };
-  function uniqueName(name, used) {
-    name = name.replace(/[\\/]+/g, '_');
-    if (!used.has(name)) { used.add(name); return name; }
-    const dot = name.lastIndexOf('.');
-    const base = dot > 0 ? name.slice(0, dot) : name;
-    const ext = dot > 0 ? name.slice(dot) : '';
-    let n = 2;
-    while (used.has(base + ' (' + n + ')' + ext)) n++;
-    const out = base + ' (' + n + ')' + ext;
-    used.add(out);
-    return out;
-  }
-
-  // Runs a bounded worker pool of WINDOW concurrent downloads in order.
-  async function downloadBatchInOrder(part, signal, runId, onEach) {
-    const failed = [];
-    const n = part.length;
-    const jobs = new Array(n);
-    const onBytes = (b) => { if (runId === dl.runId) { dl.received += b; paintDl(false, runId); } };
-    let started = 0;
-    const start = () => {
-      if (started >= n || signal.aborted) return;
-      const i = started++;
-      jobs[i] = fetchBlob(part[i], signal, onBytes);
-      jobs[i].catch(() => { /* handled when awaited in order */ });
-    };
-    for (let i = 0; i < Math.min(WINDOW, n); i++) start();
-
-    for (let i = 0; i < n; i++) {
-      throwIfAborted(signal);
-      let blob = null;
-      try {
-        blob = await jobs[i];
-      } catch (err) {
-        if (isAbort(err) || signal.aborted || (err instanceof DlError && err.fatal)) throw err;
-        failed.push({ name: part[i].name, why: err instanceof DlError ? err.text : String(err && err.message || err) });
-      }
-      jobs[i] = null;
-      start();
-      if (blob) {
-        await onEach(part[i], blob, i);
-        if (runId === dl.runId) {
-          dl.done++;
-          paintDl(true, runId);
-        }
-      }
-    }
-    return failed;
-  }
-
-  // Adds the photos to one archive in order, while up to WINDOW of them download ahead.
-  async function writeZip(part, sink, signal, runId) {
-    const zw = new ZipWriter(sink);
-    const used = new Set();
-    const failed = await downloadBatchInOrder(part, signal, runId, async (p, blob) => {
-      const d = new Date(p.taken);
-      try {
-        await zw.addFile(uniqueName(p.name, used), blob, isNaN(d) ? new Date() : d, signal);
-      } catch (err) {
-        if (isAbort(err)) throw err;
-        if (err instanceof RangeError) failed.push({ name: p.name, why: err.message });
-        else throw err;
-      }
-    });
-    if (zw.entries.length === 0) {
-      throw failed.length ? new DlError('none', failedSummary(failed), { fatal: true }) : new DlError('none', 'There was nothing to download.', { fatal: true });
-    }
-    await zw.finish(signal);
-    return failed;
-  }
-
-  function splitParts(list, maxBytes, maxCount = Infinity) {
-    const parts = [];
-    let cur = [], size = 0;
-    for (const p of list) {
-      const s = p.size || 6 * MB;
-      if (cur.length && (size + s > maxBytes || cur.length >= maxCount)) {
-        parts.push(cur);
-        cur = [];
-        size = 0;
-      }
-      cur.push(p);
-      size += s;
-    }
-    if (cur.length) parts.push(cur);
-    return parts;
-  }
-
-  async function downloadZip() {
-    if (dl.ctrl || !photos.length) return;
-    const list = photos.slice();
-    const { runId, signal } = beginDl(list);
-    try {
-      const base = zipSlug();
-      let openSink = null;
-      let streaming = false;
-      let parts = [list];
-
-      // Chrome and Edge on a computer can stream the archive straight to disk: one ZIP of any size.
-      // The save dialog has to open straight from the click, so it comes first.
-      if (!coarse && typeof window.showSaveFilePicker === 'function' && window.isSecureContext) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: base + '.zip',
-            types: [{ description: 'ZIP archive', accept: { 'application/zip': ['.zip'] } }]
-          });
-          if (signal.aborted || runId !== dl.runId) return;
-          const writable = await handle.createWritable();
-          openSink = () => new StreamSink(writable);
-          streaming = true;
-        } catch (err) {
-          if (isAbort(err)) { endDl('Download cancelled.', runId); return; }
-          openSink = null; // blocked here (for example inside a frame): use the in-memory route
-        }
-      }
-      if (!openSink) {
-        parts = splitParts(list, (coarse ? 250 : 600) * MB);
-        openSink = () => new BlobSink();
-      }
-
-      const failed = [];
-      for (let i = 0; i < parts.length; i++) {
-        throwIfAborted(signal);
-        if (parts.length > 1) dl.note = 'ZIP ' + (i + 1) + ' of ' + parts.length;
-        paintDl(true, runId);
-        const sink = openSink();
-        let out;
-        try {
-          failed.push(...await writeZip(parts[i], sink, signal, runId));
-          out = await sink.close();
-        } catch (err) {
-          await sink.abort();
-          throw err;
-        }
-        if (out && runId === dl.runId) {
-          const name = base + (parts.length > 1 ? '-part-' + (i + 1) + '-of-' + parts.length : '') + '.zip';
-          // Require a fresh tap if on mobile, multi-part, or if browser UserActivation expired during fetch.
-          const needTap = !streaming && (coarse || parts.length > 1 || !canAutoSave());
-          if (needTap) {
-            const label = parts.length > 1 ? 'Save ZIP ' + (i + 1) + ' of ' + parts.length : 'Save ZIP';
-            const prompt = (parts.length > 1 ? 'ZIP ' + (i + 1) + ' of ' + parts.length + ' is ready' : 'Your ZIP is ready') +
-              ' (' + fmtBytes(out.size) + '). Tap Save to keep it' +
-              (i < parts.length - 1 ? ', then the next part will start.' : '.');
-            await waitForTap(signal, runId, label, prompt, () => saveBlob(out, name));
-          } else {
-            saveBlob(out, name);
-          }
-        }
-      }
-      const ok = dl.done;
-      endDl('Done. ' + ok + (ok === 1 ? ' photo' : ' photos') + ' saved' + (parts.length > 1 ? ' in ' + parts.length + ' ZIP files.' : ' in a ZIP file.') +
-        (coarse ? ' Look in your Downloads or the Files app.' : ''), runId);
-      if (failed.length) showNotice('error', 'Some photos were skipped', failedSummary(failed));
-    } catch (err) {
-      failDl(err, runId);
-    }
-  }
-
-  // Downloads all photos individually (no ZIP) on both desktop and mobile.
-  async function downloadFiles() {
-    if (dl.ctrl || !photos.length) return;
-    const list = photos.slice();
-    const { runId, signal } = beginDl(list, coarse ? '' : 'allow multiple downloads if your browser asks');
-    const failed = [];
-    const used = new Set();
-
-    try {
-      // Desktop Chrome/Edge: let user pick a destination folder once and stream every image straight to disk.
-      if (!coarse && typeof window.showDirectoryPicker === 'function' && window.isSecureContext) {
-        let dirHandle = null;
-        try {
-          dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        } catch (err) {
-          if (isAbort(err)) { endDl('Download cancelled.', runId); return; }
-          dirHandle = null; // blocked (e.g. inside an iframe): fall back to browser downloads
-        }
-        if (dirHandle) {
-          throwIfAborted(signal);
-          dl.note = 'saving to folder';
-          paintDl(true, runId);
-          failed.push(...await downloadBatchInOrder(list, signal, runId, async (p, blob) => {
-            const safeName = uniqueName(p.name, used);
-            const fh = await dirHandle.getFileHandle(safeName, { create: true });
-            const w = await fh.createWritable();
-            try {
-              await w.write(blob);
-              await w.close();
-            } catch (writeErr) {
-              try { await w.abort(); } catch { /* ignore */ }
-              throw writeErr;
-            }
-          }));
-          if (dl.done === 0 && failed.length) {
-            throw new DlError('none', failedSummary(failed), { fatal: true });
-          }
-          endDl('Done. ' + dl.done + (dl.done === 1 ? ' photo' : ' photos') + ' saved to folder.', runId);
-          if (failed.length) showNotice('error', 'Some photos were skipped', failedSummary(failed));
-          return;
-        }
-      }
-
-      if (coarse) {
-        // Mobile: download in safe batches (max 10 photos or 50 MB) so OS Share Sheet / camera roll save never hits limits.
-        const batches = splitParts(list, 50 * MB, 10);
-        for (let b = 0; b < batches.length; b++) {
-          throwIfAborted(signal);
-          if (batches.length > 1) dl.note = 'Batch ' + (b + 1) + ' of ' + batches.length;
-          paintDl(true, runId);
-
-          const readyFiles = [];
-          const batchFailed = await downloadBatchInOrder(batches[b], signal, runId, async (p, blob) => {
-            const safeName = uniqueName(p.name, used);
-            const mime = resolveMime(blob, safeName);
-            const typedBlob = blob.type === mime ? blob : new Blob([blob], { type: mime });
-            const d = new Date(p.taken);
-            readyFiles.push(new File([typedBlob], safeName, {
-              type: mime,
-              lastModified: isNaN(d) ? Date.now() : d.getTime()
-            }));
-          });
-          failed.push(...batchFailed);
-
-          if (!readyFiles.length) continue;
-          throwIfAborted(signal);
-
-          const canNativeShare = typeof navigator.share === 'function' &&
-            typeof navigator.canShare === 'function' &&
-            navigator.canShare({ files: readyFiles });
-
-          const countLabel = readyFiles.length + (readyFiles.length === 1 ? ' photo' : ' photos');
-          const batchTag = batches.length > 1 ? ' (batch ' + (b + 1) + ' of ' + batches.length + ')' : '';
-          const btnLabel = batches.length > 1 ? 'Save Batch ' + (b + 1) + '/' + batches.length : 'Save ' + countLabel;
-          const prompt = countLabel + batchTag + ' ready. Tap Save to ' +
-            (canNativeShare ? 'save directly to Photos or Files' : 'download the image files') +
-            (b < batches.length - 1 ? ', then the next batch will start.' : '.');
-
-          let sharedOk = false;
-          await waitForTap(signal, runId, btnLabel, prompt, async () => {
-            if (canNativeShare) {
-              try {
-                await navigator.share({ files: readyFiles, title: titleText() });
-                sharedOk = true;
-                return;
-              } catch (shareErr) {
-                if (isAbort(shareErr)) throw abortErr();
-                // Share sheet unsupported/rejected for this batch: fall through to tap-by-tap file saving below
-              }
-            }
-            // Save first file immediately within the user's tap gesture
-            saveBlob(readyFiles[0], readyFiles[0].name, 300000);
-          });
-
-          // If native share wasn't used, save any remaining files in this batch with explicit tap gestures so mobile browsers never block them
-          if (!sharedOk && readyFiles.length > 1) {
-            for (let k = 1; k < readyFiles.length; k++) {
-              throwIfAborted(signal);
-              const f = readyFiles[k];
-              if (canAutoSave()) {
-                saveBlob(f, f.name, 300000);
-                await sleep(400, signal);
-              } else {
-                await waitForTap(
-                  signal,
-                  runId,
-                  'Save (' + (k + 1) + '/' + readyFiles.length + ')',
-                  'Tap Save for ' + f.name + ' (' + (k + 1) + ' of ' + readyFiles.length + ').',
-                  () => saveBlob(f, f.name, 300000)
-                );
-              }
-            }
-          }
-        }
-      } else {
-        // Desktop fallback (Safari / Firefox): download in parallel batches and save with fresh user activation when needed
-        const pendingSave = [];
-        const flushPending = async (finalFlush) => {
-          if (!pendingSave.length) return;
-          if (canAutoSave()) {
-            while (pendingSave.length) {
-              const item = pendingSave.shift();
-              saveBlob(item.blob, item.name, 300000);
-              if (pendingSave.length) await sleep(250, signal);
-            }
-            return;
-          }
-          const batch = pendingSave.splice(0, pendingSave.length);
-          const label = 'Save ' + batch.length + (batch.length === 1 ? ' photo' : ' photos');
-          const prompt = batch.length + (batch.length === 1 ? ' photo is ready.' : ' photos are ready.') +
-            ' Click Save to download' + (finalFlush ? '.' : ' and continue.');
-          await waitForTap(signal, runId, label, prompt, async () => {
-            for (let k = 0; k < batch.length; k++) {
-              saveBlob(batch[k].blob, batch[k].name, 300000);
-              if (k < batch.length - 1) await sleep(250, signal);
-            }
-          });
-        };
-
-        failed.push(...await downloadBatchInOrder(list, signal, runId, async (p, blob) => {
-          const safeName = uniqueName(p.name, used);
-          if (canAutoSave()) {
-            saveBlob(blob, safeName, 300000);
-            await sleep(250, signal);
-          } else {
-            pendingSave.push({ blob, name: safeName });
-            if (pendingSave.length >= 10) await flushPending(false);
-          }
-        }));
-        await flushPending(true);
-      }
-
-      if (dl.done === 0 && failed.length) {
-        throw new DlError('none', failedSummary(failed), { fatal: true });
-      }
-      endDl('Done. ' + dl.done + (dl.done === 1 ? ' photo' : ' photos') + ' saved.', runId);
-      if (failed.length) showNotice('error', 'Some photos were skipped', failedSummary(failed));
-    } catch (err) {
-      failDl(err, runId);
-    }
-  }
-
-  el.dlZip.addEventListener('click', downloadZip);
-  el.dlFiles.addEventListener('click', downloadFiles);
-  el.dlCancel.addEventListener('click', cancelDl);
-  el.lbDownload.addEventListener('click', () => downloadOne(photos[lbIndex]));
-  window.addEventListener('beforeunload', (e) => { if (dl.ctrl) { e.preventDefault(); e.returnValue = ''; } });
+  el.lbDownload.addEventListener('click', () => downloadOne(photos[lbIndex], null));
 
   // Builds a link that opens this page on one folder, with the setup panel hidden.
-  // The API key is never put in the link; it comes from CONFIG.API_KEY in this file.
   el.share.addEventListener('click', () => {
     const id = parseFolder(el.folder.value);
     if (!id) {
@@ -2382,13 +2302,11 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   });
 
   function boot() {
-    // A reload can leave the viewer's history marker behind; clear it so Back behaves normally.
     try { if (history.state && history.state.lb) history.replaceState(null, ''); } catch { /* ignore */ }
 
     const savedFolder = store.get('dg.folder');
     const savedKey = store.get('dg.key');
     const savedBy = store.get('dg.by');
-    // Client links look like  ...?folder=FOLDER_ID&view=1&title=Smith%20Wedding&sub=June%202026
     let qs = new URLSearchParams();
     try { qs = new URLSearchParams(location.search); } catch { /* ignore */ }
     const qFolder = qs.get('folder') || '';
@@ -2397,7 +2315,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     const qSub = (qs.get('sub') || '').trim().slice(0, 120);
     const qBy = (qs.get('by') || '').trim().slice(0, 60);
     const qNoDl = qs.get('dl') === '0';
-    const own = !qFolder; // saved title and subtitle belong to the owner's own folder, not to a link for another one
+    const own = !qFolder;
 
     el.folder.value = qFolder || CONFIG.FOLDER || savedFolder;
     el.key.value = CONFIG.API_KEY || savedKey;
@@ -2416,7 +2334,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     updateDriveLink();
     setTheme(theme(), false);
 
-    // Photo size: the viewer's own choice wins, then the link, then the default.
     sizeK = clampSize(store.get('dg.size') || qs.get('size') || 1);
     el.size.value = String(sizeK);
 
@@ -2425,7 +2342,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     setView(wantLayout, false);
     applyBrand();
     updateStatus();
-    // The list is fetched fresh on every page load when a folder and key are available.
     if (el.folder.value && el.key.value) load();
     else showSample();
   }
