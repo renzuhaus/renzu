@@ -6,65 +6,67 @@
 <title>Gallery</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
-/* Apply the saved or linked theme before first paint so there is no flash. */
+/* Apply the saved, linked or system theme before first paint so there is no flash. */
 try {
   var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('dg.theme');
-  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
 } catch (e) { /* ignore */ }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.googleapis.com">
 <link rel="preconnect" href="https://drive.google.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-/* A calm, photo-first gallery: dark by default (light on request), centred title block,
-   sticky toolbar, three layouts, and a full-screen viewer with a filmstrip. */
+/* Clean, photo-first gallery in the spirit of Apple Music's web player: white canvas, big left-aligned
+   title, red accent, soft rounded tiles, frosted sticky bar, three layouts and a full-screen viewer. */
 :root {
-  --bg: #1e1e1e;
-  --bar-bg: rgba(30, 30, 30, 0.88);
-  --surface: #292929;
-  --surface-2: #343434;
-  --ink: #f1f1f1;
-  --muted: #a3a3a3;
-  --line: #3b3b3b;
-  --btn-line: #7d7d7d;
-  --accent: #4b9cf5;
-  --accent-hover: #74b2f8;
-  --accent-ink: #06111f;
-  --tile: #2a2a2a;
-  --danger: #ff9087;
-  --danger-bg: #3a1f1d;
-  --info-bg: #232c39;
-  --cap-scrim: rgba(0, 0, 0, 0.72);
-  --cap-ink: #ffffff;
-  --lb-bg: #0a0a0a;
-  --lb-ink: #ededed;
-  --lb-muted: #9a9a9a;
-  --lb-btn: rgba(255, 255, 255, 0.1);
-  --lb-btn-hover: rgba(255, 255, 255, 0.2);
-  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --gap: 4px;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --bg: #f4f4f4;
-  --bar-bg: rgba(244, 244, 244, 0.9);
-  --surface: #ffffff;
-  --surface-2: #ebebeb;
-  --ink: #222222;
-  --muted: #6b6b6b;
-  --line: #dadada;
-  --btn-line: #8f8f8f;
-  --accent: #1473e6;
-  --accent-hover: #0d66d0;
+  --bg: #ffffff;
+  --bar-bg: rgba(255, 255, 255, 0.78);
+  --surface: #f5f5f7;
+  --surface-2: #ebebef;
+  --ink: #1d1d1f;
+  --muted: #86868b;
+  --line: rgba(0, 0, 0, 0.1);
+  --accent: #fa2d48;
+  --accent-hover: #e11d3a;
   --accent-ink: #ffffff;
-  --tile: #e2e2e2;
-  --danger: #c9252d;
-  --danger-bg: #fdecea;
-  --info-bg: #e5f0fd;
+  --tile: #f0f0f3;
+  --danger: #d70015;
+  --danger-bg: #fff0f1;
+  --info-bg: #f5f5f7;
+  --cap-scrim: rgba(0, 0, 0, 0.6);
+  --cap-ink: #ffffff;
+  --lb-bg: #0b0b0c;
+  --lb-ink: #f2f2f4;
+  --lb-muted: #98989d;
+  --lb-btn: rgba(255, 255, 255, 0.12);
+  --lb-btn-hover: rgba(255, 255, 255, 0.22);
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gap: 8px;
+  --radius: 10px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #121214;
+  --bar-bg: rgba(18, 18, 20, 0.78);
+  --surface: #1f1f22;
+  --surface-2: #2c2c30;
+  --ink: #f5f5f7;
+  --muted: #98989d;
+  --line: rgba(255, 255, 255, 0.12);
+  --accent: #ff375f;
+  --accent-hover: #ff5a7a;
+  --accent-ink: #ffffff;
+  --tile: #1c1c1f;
+  --danger: #ff6b78;
+  --danger-bg: #331a1d;
+  --info-bg: #1f1f22;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -74,43 +76,48 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.5 var(--font-body);
+  font: 400 15px/1.5 var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; }
 button, input, select { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .wrap {
   width: 100%;
   max-width: 2200px;
   margin: 0 auto;
-  padding-left: max(12px, env(safe-area-inset-left, 0px));
-  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 
 /* ---------- Buttons and fields ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 36px; padding: 0 16px;
-  border-radius: 999px; border: 2px solid var(--btn-line);
-  background: transparent; color: var(--ink);
+  border-radius: 999px; border: 0;
+  background: var(--surface-2); color: var(--ink);
   font-weight: 600; font-size: 14px; white-space: nowrap; cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
 }
-.btn:hover:not(:disabled) { background: var(--surface-2); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn:hover:not(:disabled) { background: var(--line); }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn.soft { color: var(--accent); }
 .btn:disabled { opacity: 0.55; cursor: progress; }
-.btn.icon { width: 36px; padding: 0; }
+.btn.icon { width: 36px; padding: 0; background: transparent; color: var(--muted); }
+.btn.icon:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
 .btn.tall { height: 40px; }
+.btn.hero-btn { height: 40px; padding: 0 20px; font-size: 15px; }
 .btn.small { height: 34px; padding: 0 14px; }
 .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.btn svg.solid { fill: currentColor; stroke: none; }
 
 input[type="text"], input[type="password"], select {
   width: 100%; min-width: 0; height: 40px; padding: 0 12px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
 }
 input::placeholder { color: var(--muted); opacity: 0.8; }
 input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--accent); }
@@ -119,7 +126,7 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .setup { background: var(--surface); border-bottom: 1px solid var(--line); }
 .setup > summary {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px;
-  padding: 12px max(12px, env(safe-area-inset-left, 0px)); cursor: pointer; list-style: none;
+  padding: 12px max(20px, env(safe-area-inset-left, 0px)); cursor: pointer; list-style: none;
   max-width: 2200px; margin: 0 auto;
 }
 .setup > summary::-webkit-details-marker { display: none; }
@@ -130,7 +137,7 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .setup-in { padding-bottom: 18px; }
 .controls { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.field label, .share label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.field label, .share label { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
 .actions { display: flex; gap: 8px; }
 .metarow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .sub { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
@@ -150,38 +157,61 @@ input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var
 .pill.live::before { background: var(--accent); }
 body.locked .setup { display: none; }
 
-/* ---------- Title block ---------- */
-.hero { text-align: center; padding: clamp(36px, 7vw, 72px) 0 clamp(22px, 4vw, 36px); }
+/* ---------- Title block (album-page style) ---------- */
+.hero { padding: clamp(28px, 6vw, 64px) 0 clamp(18px, 3vw, 28px); }
 .hero h1 {
-  margin: 0; font-size: clamp(28px, 5.2vw, 46px); line-height: 1.12; font-weight: 300; letter-spacing: -0.01em;
+  margin: 0; font-size: clamp(30px, 5.4vw, 52px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
-.hero-sub { margin: 10px auto 0; max-width: 60ch; font-size: clamp(16px, 2.2vw, 19px); color: var(--muted); }
-.hero-meta { margin: 14px 0 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
-.hero-meta > :not([hidden]) + :not([hidden])::before { content: "·"; margin: 0 9px; }
+.hero-by { margin: 6px 0 0; font-size: clamp(18px, 2.6vw, 24px); font-weight: 500; color: var(--accent); letter-spacing: -0.01em; }
+.hero-sub { margin: 4px 0 0; max-width: 60ch; font-size: clamp(14px, 1.8vw, 16px); font-weight: 500; color: var(--muted); }
+.hero-meta { margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .count { font-variant-numeric: tabular-nums; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+
+/* Download menu */
+.dlwrap { position: relative; }
+.dlmenu {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; min-width: 270px; padding: 6px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+}
+.dlmenu button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; padding: 10px 12px;
+  background: transparent; border: 0; border-radius: 9px; text-align: left; cursor: pointer;
+}
+.dlmenu button:hover:not(:disabled) { background: var(--surface); }
+.dlmenu button:disabled { opacity: 0.5; cursor: progress; }
+.dlmenu b { font-size: 14px; font-weight: 600; }
+.dlmenu span { font-size: 12.5px; color: var(--muted); }
 
 /* ---------- Toolbar ---------- */
 .toolbar {
   position: sticky; top: 0; z-index: 10;
-  background: var(--bar-bg); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--bar-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
 }
-.tb-in { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding-block: 9px; }
-.tb-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
-.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.tb-in { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding-block: 8px; }
+.tb-left, .tb-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface); border-radius: 9px; }
 .seg button {
-  display: grid; place-items: center; width: 38px; height: 30px; padding: 0;
+  display: grid; place-items: center; width: 36px; height: 28px; padding: 0;
   border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer;
 }
 .seg button:hover { color: var(--ink); }
-.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 .seg svg, .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.toolbar select { width: auto; height: 36px; border-radius: 999px; padding: 0 12px; font-size: 14px; font-weight: 600; }
-:root[data-theme="light"] .theme-moon, :root:not([data-theme="light"]) .theme-sun { display: none; }
+.sizer { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.sizer svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sizer .sm { width: 12px; height: 12px; }
+.sizer input[type="range"] { width: 120px; height: 24px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; background: transparent; border: 0; }
+.toolbar select {
+  width: auto; height: 34px; border: 0; background-color: var(--surface); border-radius: 999px;
+  padding: 0 14px; font-size: 13.5px; font-weight: 600;
+}
+:root[data-theme="dark"] .theme-moon, :root:not([data-theme="dark"]) .theme-sun { display: none; }
 
 /* ---------- Notices, loading, download panel ---------- */
-.notice { margin: 14px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--info-bg); border: 1px solid var(--line); }
+.notice { margin: 16px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--info-bg); border: 1px solid var(--line); }
 .notice strong { display: block; font-weight: 600; }
 .notice p { margin: 2px 0 0; color: var(--muted); max-width: 72ch; }
 .notice.error { background: var(--danger-bg); border-color: var(--danger); }
@@ -201,18 +231,18 @@ body.locked .setup { display: none; }
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 60;
   bottom: max(16px, env(safe-area-inset-bottom, 0px));
   width: min(580px, calc(100vw - 24px)); padding: 12px 14px;
-  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--shadow);
 }
 .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; font-size: 14px; }
 .dl-top span { min-width: 0; }
 .dl-btns { display: flex; gap: 8px; flex: none; }
-.dl-track { height: 6px; border-radius: 99px; background: var(--tile); overflow: hidden; }
+.dl-track { height: 5px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .dl-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.2s ease; }
 body.nodl .dl, body.nodl #lbDownload { display: none; }
 
 /* ---------- Gallery layouts ---------- */
-.gallery { padding-block: 6px max(48px, env(safe-area-inset-bottom, 0px)); }
+.gallery { padding-block: 16px max(56px, env(safe-area-inset-bottom, 0px)); }
 .grid.rows .row { display: flex; gap: var(--gap); margin-bottom: var(--gap); }
 .grid.rows .tile { width: auto; min-width: 0; }
 .grid.sq { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--sq, 200px), 1fr)); gap: var(--gap); }
@@ -221,11 +251,13 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
 .tile {
   position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden;
-  border-radius: 0; background: var(--tile); cursor: pointer;
+  border-radius: var(--radius); background: var(--tile); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .tile img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  opacity: 0; transition: opacity 0.35s ease, filter 0.2s ease;
+  opacity: 0; transition: opacity 0.35s ease;
 }
 .tile.ready img { opacity: 1; }
 .tile.broken::after {
@@ -233,18 +265,18 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   font-size: 12px; color: var(--muted);
 }
 .tile .cap {
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 10px 8px;
-  font-size: 12.5px; line-height: 1.3; color: var(--cap-ink); text-align: left;
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px;
+  font-size: 12.5px; font-weight: 500; line-height: 1.3; color: var(--cap-ink); text-align: left;
   background: linear-gradient(to top, var(--cap-scrim), transparent);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   opacity: 0; transition: opacity 0.2s ease;
 }
 @media (hover: hover) {
+  .tile:hover { transform: scale(1.015); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); z-index: 1; }
   .tile:hover .cap { opacity: 1; }
-  .tile:hover img { filter: brightness(1.06); }
 }
 .tile:focus-visible .cap { opacity: 1; }
-.tile:focus-visible { outline-offset: -3px; }
+.tile:focus-visible { outline-offset: 2px; }
 
 /* ---------- Viewer ---------- */
 .lb {
@@ -298,14 +330,14 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 .lb-nav.prev { left: max(10px, env(safe-area-inset-left, 0px)); }
 .lb-nav.next { right: max(10px, env(safe-area-inset-right, 0px)); }
 .lb-strip { display: none; position: relative; gap: 6px; padding: 10px 0 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.fs { flex: none; width: 66px; height: 48px; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #222; cursor: pointer; opacity: 0.5; }
+.fs { flex: none; width: 66px; height: 48px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #222; cursor: pointer; opacity: 0.5; }
 .fs img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fs:hover { opacity: 0.9; }
 .fs[aria-current="true"] { opacity: 1; outline: 2px solid var(--lb-ink); outline-offset: 1px; }
 .lb-toast {
   position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 3;
   transform: translateX(-50%); width: max-content; max-width: min(92vw, 520px);
-  padding: 10px 14px; border-radius: 8px; font-size: 14px; line-height: 1.4;
+  padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4;
   background: rgba(40, 40, 40, 0.98); color: var(--lb-ink); border: 1px solid rgba(255,255,255,0.14);
 }
 
@@ -324,20 +356,20 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   .lb-zoom { display: none; } /* pinch and double-tap cover small screens */
 }
 @media (max-width: 640px) {
-  /* One compact row on phones: layout, theme, slideshow, Download all. Sort drops to a second line. */
-  .tb-in { justify-content: flex-start; gap: 8px; }
-  .tb-right { display: contents; }
-  .tb-in > .seg { order: 1; }
-  #themeBtn { order: 2; }
-  #slideshow { order: 3; width: 36px; padding: 0; }
-  #slideshow .label { display: none; }
-  #dlZip { order: 4; margin-left: auto; }
-  #dlFiles { order: 5; }
-  #sort { order: 6; }
+  :root { --radius: 8px; }
+  .wrap { padding-left: max(14px, env(safe-area-inset-left, 0px)); padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+  .tb-in { gap: 6px 10px; }
+  .tb-left { gap: 10px; }
+  .sizer input[type="range"] { width: 84px; }
+  .sizer .sm { display: none; }
+  .hero-actions .btn.hero-btn { flex: 1 1 0; padding: 0 14px; }
+  .dlwrap { flex: 1 1 0; display: flex; }
+  .dlwrap > .btn { flex: 1; }
+  .dlmenu { left: auto; right: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation-duration: 2.4s; }
-  .tile img, .tile .cap, .lb-stage img, .lb-stage img.anim, .dl-fill { transition: none; }
+  .tile, .tile img, .tile .cap, .lb-stage img, .lb-stage img.anim, .dl-fill { transition: none; }
 }
 </style>
 </head>
@@ -402,23 +434,47 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 <header class="hero">
   <div class="wrap">
     <h1 id="brandTitle">Gallery</h1>
+    <p id="brandBy" class="hero-by" hidden></p>
     <p id="brandSub" class="hero-sub" hidden></p>
-    <p class="hero-meta"><span id="brandBy" hidden></span><span id="count" class="count"></span></p>
+    <p class="hero-meta"><span id="count" class="count"></span></p>
+    <div class="hero-actions">
+      <button id="slideshow" class="btn primary hero-btn" type="button" hidden>
+        <svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span>Slideshow</span>
+      </button>
+      <div id="dlWrap" class="dlwrap dl" hidden>
+        <button id="dlBtn" class="btn soft hero-btn" type="button" aria-haspopup="menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          <span>Download</span>
+        </button>
+        <div id="dlMenu" class="dlmenu" role="menu" hidden>
+          <button id="dlZip" type="button" role="menuitem"><b>All photos as ZIP</b><span>One file. Best for large galleries.</span></button>
+          <button id="dlFiles" type="button" role="menuitem"><b>One by one</b><span>Separate files. Your browser may ask to allow this.</span></button>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <nav class="toolbar" aria-label="Gallery tools">
   <div class="wrap tb-in">
-    <div class="seg" role="group" aria-label="Layout">
-      <button type="button" data-layout="rows" aria-pressed="true" aria-label="Rows layout" title="Rows">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="10" height="7" rx="1"/><rect x="15" y="4" width="6" height="7" rx="1"/><rect x="3" y="13" width="6" height="7" rx="1"/><rect x="11" y="13" width="10" height="7" rx="1"/></svg>
-      </button>
-      <button type="button" data-layout="grid" aria-pressed="false" aria-label="Square grid layout" title="Grid">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
-      </button>
-      <button type="button" data-layout="cols" aria-pressed="false" aria-label="Columns layout" title="Columns">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="11" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="3" y="16" width="8" height="5" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/></svg>
-      </button>
+    <div class="tb-left">
+      <div class="seg" role="group" aria-label="Layout">
+        <button type="button" data-layout="rows" aria-pressed="true" aria-label="Rows layout" title="Rows">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="10" height="7" rx="1"/><rect x="15" y="4" width="6" height="7" rx="1"/><rect x="3" y="13" width="6" height="7" rx="1"/><rect x="11" y="13" width="10" height="7" rx="1"/></svg>
+        </button>
+        <button type="button" data-layout="grid" aria-pressed="false" aria-label="Square grid layout" title="Grid">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+        </button>
+        <button type="button" data-layout="cols" aria-pressed="false" aria-label="Columns layout" title="Columns">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="11" rx="1"/><rect x="13" y="3" width="8" height="6" rx="1"/><rect x="3" y="16" width="8" height="5" rx="1"/><rect x="13" y="11" width="8" height="10" rx="1"/></svg>
+        </button>
+      </div>
+      <div class="sizer" title="Photo size">
+        <svg class="sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <input id="size" type="range" min="0.6" max="1.8" step="0.05" value="1" aria-label="Photo size">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/></svg>
+      </div>
     </div>
     <div class="tb-right">
       <select id="sort" aria-label="Sort photos">
@@ -429,15 +485,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       <button id="themeBtn" class="btn icon" type="button" aria-label="Switch theme" title="Switch theme">
         <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-      <button id="slideshow" class="btn" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        <span class="label">Slideshow</span>
-      </button>
-      <button id="dlFiles" class="btn dl" type="button" hidden>One by one</button>
-      <button id="dlZip" class="btn primary dl" type="button" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-        <span>Download all</span>
       </button>
     </div>
   </div>
@@ -494,17 +541,14 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       <button id="lbFull" class="lb-btn icon" type="button" aria-label="Full screen (F key)" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
-      <button id="lbDownload" class="lb-btn" type="button" hidden>
+      <button id="lbDownload" class="lb-btn icon" type="button" aria-label="Download this photo" title="Download this photo" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
-        <span class="label">Download</span>
       </button>
-      <a id="lbOpen" class="lb-btn" target="_blank" rel="noopener" hidden>
+      <a id="lbOpen" class="lb-btn icon" target="_blank" rel="noopener" aria-label="Open in Drive" title="Open in Drive" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
-        <span class="label">Open in Drive</span>
       </a>
-      <button id="lbClose" class="lb-btn" type="button" aria-label="Close viewer (Esc)">
+      <button id="lbClose" class="lb-btn icon" type="button" aria-label="Close viewer (Esc)" title="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        <span class="label">Close</span>
       </button>
     </div>
   </div>
@@ -545,15 +589,17 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
   const API = 'https://www.googleapis.com/drive/v3/files';
   const MB = 1024 * 1024;
+  const SIZE_MIN = 0.6, SIZE_MAX = 1.8;
   const $ = (id) => document.getElementById(id);
   const el = {
     setup: $('setup'), form: $('form'), folder: $('folder'), key: $('key'), remember: $('remember'),
-    load: $('load'), refresh: $('refresh'), sort: $('sort'),
+    load: $('load'), refresh: $('refresh'), sort: $('sort'), size: $('size'),
     share: $('share'), sharePanel: $('sharePanel'), shareUrl: $('shareUrl'),
     shareNote: $('shareNote'), copyLink: $('copyLink'),
     gTitle: $('gTitle'), gSub: $('gSub'), byName: $('byName'),
     brandTitle: $('brandTitle'), brandSub: $('brandSub'), brandBy: $('brandBy'),
-    allowDl: $('allowDl'), dlZip: $('dlZip'), dlFiles: $('dlFiles'), dlPanel: $('dlPanel'),
+    allowDl: $('allowDl'), dlWrap: $('dlWrap'), dlBtn: $('dlBtn'), dlMenu: $('dlMenu'),
+    dlZip: $('dlZip'), dlFiles: $('dlFiles'), dlPanel: $('dlPanel'),
     dlText: $('dlText'), dlCancel: $('dlCancel'), dlSave: $('dlSave'), dlFill: $('dlFill'), lbDownload: $('lbDownload'),
     themeBtn: $('themeBtn'), slideshow: $('slideshow'),
     grid: $('grid'), loading: $('loading'), empty: $('empty'),
@@ -585,6 +631,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   let lastSig = '';
   let thumbW = 480;
   let view = 'rows';          // 'rows' | 'grid' | 'cols'
+  let sizeK = 1;              // photo size multiplier chosen with the slider
   let folderName = '', folderFor = '';
   let lbIndex = 0;
   let lbToken = 0;
@@ -602,6 +649,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     : n >= MB ? Math.round(n / MB) + ' MB'
     : Math.max(1, Math.round(n / 1024)) + ' KB';
   const clampAr = (w, h) => Math.min(4, Math.max(0.25, (w / h) || 1.5));
+  const clampSize = (v) => { v = parseFloat(v); return isFinite(v) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, v)) : 1; };
 
   /* ---------------------------------------------------------------- Drive listing */
 
@@ -718,19 +766,17 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
 
   /* Image URLs are built on demand so each device only asks Drive for the size it can actually show. */
-  const THUMB_SIZES = [320, 480, 640, 800, 1024, 1280];
+  const THUMB_SIZES = [320, 480, 640, 800, 1024, 1280, 1600];
   const srcFor = (p, w) => p.art || ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.id) + '&sz=w' + w);
   const altFor = (p, w) => (!p.art && p.link) ? p.link.replace(/=s\d+$/, '=w' + w) : '';
   const byLong = (p, long) => p.w >= p.h ? long : Math.round(long * p.w / p.h);
 
-  const gapFor = (w) => w < 520 ? 3 : 4;
-  const rowTarget = (w) => w < 520 ? 130 : w < 900 ? 190 : w < 1400 ? 240 : 280;
-  const sqMin = (w) => w < 520 ? 104 : w < 900 ? 150 : 200;
+  const gapFor = (w) => w < 520 ? 6 : 10;
+  const rowTarget = (w) => (w < 520 ? 130 : w < 900 ? 190 : w < 1400 ? 240 : 280) * sizeK;
+  const sqMin = (w) => (w < 520 ? 104 : w < 900 ? 150 : 200) * sizeK;
   function columnCount(width) {
-    if (width < 520) return 2;
-    if (width < 900) return 3;
-    if (width < 1320) return 4;
-    return 5;
+    const base = width < 520 ? 2 : width < 900 ? 3 : width < 1320 ? 4 : 5;
+    return Math.max(1, Math.min(10, Math.round(base / sizeK)));
   }
 
   function gridThumbW() {
@@ -848,8 +894,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.pill.textContent = mode === 'live' ? 'Live from Drive' : mode === 'error' ? 'Not loaded' : 'Sample frames';
     el.pill.className = 'pill' + (mode === 'live' ? ' live' : '');
     const canDl = mode === 'live' && n > 0;
-    el.dlZip.hidden = !canDl;
-    el.dlFiles.hidden = !canDl || coarse; // phones block repeated automatic downloads, so ZIP only
+    el.dlWrap.hidden = !canDl;
+    el.dlFiles.hidden = coarse; // phones block repeated automatic downloads, so ZIP only
+    if (!canDl) closeDlMenu();
     el.slideshow.hidden = n === 0;
   }
 
@@ -868,7 +915,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
   ['gTitle', 'gSub', 'byName'].forEach((k) => el[k].addEventListener('input', applyBrand));
 
-  const theme = () => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const theme = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   function setTheme(t, remember = true) {
     document.documentElement.setAttribute('data-theme', t);
     if (remember) store.set('dg.theme', t);
@@ -936,7 +983,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     if (!photos.length) { el.grid.replaceChildren(); return; }
 
     if (view === 'grid') {
-      el.grid.style.setProperty('--sq', sqMin(gw) + 'px');
+      el.grid.style.setProperty('--sq', Math.round(sqMin(gw)) + 'px');
       tiles.forEach((t) => { t.style.flex = ''; });
       el.grid.replaceChildren(...tiles);
       return;
@@ -1002,13 +1049,32 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
   layoutBtns.forEach((b) => b.addEventListener('click', () => { if (b.dataset.layout !== view) setView(b.dataset.layout, true); }));
 
-  /* ---------------------------------------------------------------- Viewer */
+  // Photo size slider: scales row height, square size and column count together.
+  let sizeFrame = 0;
+  function applySize(remember) {
+    sizeK = clampSize(el.size.value);
+    if (remember) store.set('dg.size', String(sizeK));
+    cancelAnimationFrame(sizeFrame);
+    sizeFrame = requestAnimationFrame(() => {
+      if (photos.length && gridThumbW() > thumbW) render(); else layout();
+    });
+  }
+  el.size.addEventListener('input', () => applySize(true));
+  el.size.addEventListener('dblclick', () => { el.size.value = '1'; applySize(true); });
+
+  /* ---------------------------------------------------------------- Viewer
+     The viewer owns one browser history entry while it is open, so the Back button (or a phone's back
+     swipe) closes the viewer and returns to the gallery instead of leaving the page. */
 
   const pad = (n) => String(n).padStart(2, '0');
   function setBackgroundInert(on) { pageBlocks.forEach((n) => { if (n) n.inert = on; }); }
+  const inLbState = () => { try { return !!(history.state && history.state.lb); } catch { return false; } };
 
   function openLb(i) {
     lbIndex = i;
+    if (el.lb.hidden && !inLbState()) {
+      try { history.pushState({ lb: 1 }, ''); } catch { /* history unavailable (sandboxed preview) */ }
+    }
     el.lb.hidden = false;
     document.documentElement.classList.add('lb-open');
     setBackgroundInert(true);
@@ -1016,7 +1082,8 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.lbStage.focus({ preventScroll: true });
   }
 
-  function closeLb() {
+  // fromPop is true when the browser's own Back already moved the history.
+  function closeLb(fromPop) {
     if (el.lb.hidden) return;
     setPlaying(false);
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
@@ -1029,7 +1096,10 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.lbToast.hidden = true;
     const t = tiles[lbIndex];
     if (t && t.isConnected) t.focus({ preventScroll: true });
+    // Closed with the X button, Esc or the backdrop: step the history back so it stays in sync.
+    if (fromPop !== true && inLbState()) { try { history.back(); } catch { /* ignore */ } }
   }
+  window.addEventListener('popstate', () => { if (!el.lb.hidden) closeLb(true); });
 
   function updateLbCounter() {
     const p = photos[lbIndex];
@@ -1319,7 +1389,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   el.lbZoomLevel.addEventListener('click', () => resetZoom(true));
   window.addEventListener('resize', () => { if (!el.lb.hidden) { clampPan(); applyZoom(false); markStrip(); } });
 
-  el.lbClose.addEventListener('click', closeLb);
+  el.lbClose.addEventListener('click', () => closeLb());
   el.lbPrev.addEventListener('click', () => step(-1));
   el.lbNext.addEventListener('click', () => step(1));
   // Only the dark margin closes the viewer. A tap on the photo itself must not (it is how double-tap zoom starts).
@@ -1541,9 +1611,8 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   async function downloadOne(p) {
     if (singleBusy || !p || !p.view) return;
     singleBusy = true;
-    const label = el.lbDownload.querySelector('.label');
-    const old = label.textContent;
-    label.textContent = 'Saving…';
+    el.lbDownload.disabled = true;
+    el.lbDownload.title = 'Saving…';
     try {
       saveBlob(await fetchBlob(p, new AbortController().signal), p.name);
     } catch (err) {
@@ -1555,7 +1624,8 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       }
     } finally {
       singleBusy = false;
-      label.textContent = old;
+      el.lbDownload.disabled = false;
+      el.lbDownload.title = 'Download this photo';
     }
   }
 
@@ -1713,7 +1783,18 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
   /* ZIP-END */
 
-  /* ---------- Download panel + batch downloads ---------- */
+  /* ---------- Download menu, panel and batch downloads ---------- */
+
+  function openDlMenu() { el.dlMenu.hidden = false; el.dlBtn.setAttribute('aria-expanded', 'true'); }
+  function closeDlMenu() { el.dlMenu.hidden = true; el.dlBtn.setAttribute('aria-expanded', 'false'); }
+  el.dlBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (el.dlBtn.disabled) return;
+    if (coarse) { downloadZip(); return; } // phones only have the ZIP option, so skip the menu
+    if (el.dlMenu.hidden) openDlMenu(); else closeDlMenu();
+  });
+  document.addEventListener('click', (e) => { if (!el.dlWrap.contains(e.target)) closeDlMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.dlMenu.hidden) { closeDlMenu(); el.dlBtn.focus(); } });
 
   const dl = { ctrl: null, received: 0, total: 0, done: 0, count: 0, note: '', paintAt: 0 };
 
@@ -1738,8 +1819,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
   function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch { /* ignore */ } wakeLock = null; }
 
-  function lockDl(on) { el.dlZip.disabled = on; el.dlFiles.disabled = on; }
+  function lockDl(on) { el.dlZip.disabled = on; el.dlFiles.disabled = on; el.dlBtn.disabled = on; }
   function beginDl(list, note) {
+    closeDlMenu();
     dl.ctrl = new AbortController();
     dl.received = 0; dl.done = 0; dl.count = list.length; dl.note = note || '';
     dl.total = list.reduce((s, p) => s + (p.size || 0), 0);
@@ -1982,11 +2064,12 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     if (b) params.set('by', b);
     params.set('layout', view);
     params.set('theme', theme());
+    if (Math.abs(sizeK - 1) > 0.01) params.set('size', String(sizeK));
     if (!el.allowDl.checked) params.set('dl', '0');
     el.shareUrl.value = base + '?' + params.toString();
     el.sharePanel.hidden = false;
     el.shareNote.textContent = CONFIG.API_KEY
-      ? 'Send this link to your client. Anyone with it can open the gallery. It opens with the current layout and theme, shows the title, subtitle and your name above the photos, and hides this setup panel.'
+      ? 'Send this link to your client. Anyone with it can open the gallery. It opens with the current layout, theme and photo size, shows the title, subtitle and your name above the photos, and hides this setup panel. Clients can still change layout and size themselves.'
       : 'This link only works for clients once your API key is saved in the page. Paste the key into CONFIG.API_KEY in index.html, upload it again, then copy the link.';
     el.copyLink.textContent = 'Copy';
   });
@@ -2014,6 +2097,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   });
 
   function boot() {
+    // A reload can leave the viewer's history marker behind; clear it so Back behaves normally.
+    try { if (history.state && history.state.lb) history.replaceState(null, ''); } catch { /* ignore */ }
+
     const savedFolder = store.get('dg.folder');
     const savedKey = store.get('dg.key');
     const savedBy = store.get('dg.by');
@@ -2043,6 +2129,11 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.setup.open = !ready;
     currentKey = el.key.value.trim();
     setTheme(theme(), false);
+
+    // Photo size: the viewer's own choice wins, then the link, then the default.
+    sizeK = clampSize(store.get('dg.size') || qs.get('size') || 1);
+    el.size.value = String(sizeK);
+
     view = 'rows';
     const wantLayout = qs.get('layout') || store.get('dg.layout');
     setView(wantLayout, false);
