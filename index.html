@@ -172,7 +172,8 @@ body.locked .setup { display: none; }
 /* Download menu */
 .dlwrap { position: relative; }
 .dlmenu {
-  position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; min-width: 270px; padding: 6px;
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 30;
+  min-width: 270px; max-width: calc(100vw - 28px); padding: 6px;
   background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
 }
 .dlmenu button {
@@ -252,6 +253,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 .tile {
   position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden;
   border-radius: var(--radius); background: var(--tile); cursor: pointer;
+  contain: layout style paint;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -449,7 +451,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
         </button>
         <div id="dlMenu" class="dlmenu" role="menu" hidden>
           <button id="dlZip" type="button" role="menuitem"><b>All photos as ZIP</b><span>One file. Best for large galleries.</span></button>
-          <button id="dlFiles" type="button" role="menuitem"><b>One by one</b><span>Separate files. Your browser may ask to allow this.</span></button>
+          <button id="dlFiles" type="button" role="menuitem"><b>All photos without ZIP</b><span>Separate image files. Save directly to your device.</span></button>
         </div>
       </div>
     </div>
@@ -637,19 +639,47 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   let lbToken = 0;
   let currentKey = '';
 
-  const isAbort = (e) => !!e && e.name === 'AbortError';
+  const isAbort = (e) => !!e && (e.name === 'AbortError' || e.code === 20);
   const abortErr = () => new DOMException('Aborted', 'AbortError');
   const throwIfAborted = (signal) => { if (signal && signal.aborted) throw abortErr(); };
   const sleep = (ms, signal) => new Promise((resolve, reject) => {
     if (signal && signal.aborted) { reject(abortErr()); return; }
-    const t = setTimeout(resolve, ms);
-    if (signal) signal.addEventListener('abort', () => { clearTimeout(t); reject(abortErr()); }, { once: true });
+    const t = setTimeout(() => {
+      if (signal) signal.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => { clearTimeout(t); reject(abortErr()); };
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
   });
   const fmtBytes = (n) => n >= 1024 ** 3 ? (n / 1024 ** 3).toFixed(2) + ' GB'
     : n >= MB ? Math.round(n / MB) + ' MB'
     : Math.max(1, Math.round(n / 1024)) + ' KB';
   const clampAr = (w, h) => Math.min(4, Math.max(0.25, (w / h) || 1.5));
   const clampSize = (v) => { v = parseFloat(v); return isFinite(v) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, v)) : 1; };
+
+  const MIME_MAP = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+    gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif',
+    bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', svg: 'image/svg+xml'
+  };
+  function resolveMime(blob, name) {
+    if (blob && blob.type && blob.type.startsWith('image/')) return blob.type;
+    const ext = (name.split('.').pop() || '').toLowerCase();
+    return MIME_MAP[ext] || 'image/jpeg';
+  }
+
+  /* ---------------------------------------------------------------- Drive error parsing */
+
+  async function readApiError(res) {
+    let reason = '', message = '';
+    try {
+      const j = await res.json();
+      const e = j.error || {};
+      reason = (e.errors && e.errors[0] && e.errors[0].reason) || e.status || '';
+      message = e.message || '';
+    } catch { /* body was not JSON */ }
+    return { status: res.status, reason, message, retryAfter: Number(res.headers.get('retry-after')) || 0 };
+  }
 
   /* ---------------------------------------------------------------- Drive listing */
 
@@ -725,13 +755,8 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
         break;
       }
       if (!res.ok) {
-        let reason = '', message = '';
-        try {
-          const j = await res.json();
-          reason = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || (j.error && j.error.status) || '';
-          message = (j.error && j.error.message) || '';
-        } catch { /* body was not JSON */ }
-        throw explain(res.status, reason, message);
+        const info = await readApiError(res);
+        throw explain(info.status, info.reason, info.message);
       }
       const data = await res.json();
       files.push(...(data.files || []));
@@ -757,7 +782,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     // EXIF capture time looks like "2026:11:24 10:20:30"; fall back to the upload time.
     const shot = m.time ? String(m.time).replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T') : '';
     return {
-      id: f.id, name: f.name, size: Number(f.size) || 0, w, h, ar: clampAr(w, h), real: !!(m.width && m.height),
+      id: f.id, name: f.name, mime: f.mimeType || '', size: Number(f.size) || 0, w, h, ar: clampAr(w, h), real: !!(m.width && m.height),
       created: f.createdTime || '',
       taken: shot || f.createdTime || '',
       link: f.thumbnailLink || '',
@@ -895,7 +920,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.pill.className = 'pill' + (mode === 'live' ? ' live' : '');
     const canDl = mode === 'live' && n > 0;
     el.dlWrap.hidden = !canDl;
-    el.dlFiles.hidden = coarse; // phones block repeated automatic downloads, so ZIP only
     if (!canDl) closeDlMenu();
     el.slideshow.hidden = n === 0;
   }
@@ -914,6 +938,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     document.title = titleText() + (b ? ' by ' + b : '');
   }
   ['gTitle', 'gSub', 'byName'].forEach((k) => el[k].addEventListener('input', applyBrand));
+  el.allowDl.addEventListener('change', () => {
+    document.body.classList.toggle('nodl', !el.allowDl.checked);
+  });
 
   const theme = () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   function setTheme(t, remember = true) {
@@ -1086,6 +1113,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   function closeLb(fromPop) {
     if (el.lb.hidden) return;
     setPlaying(false);
+    clearPreloads();
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     el.lb.hidden = true;
     lbToken++;
@@ -1115,7 +1143,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
   // Filmstrip along the bottom (computers only). It reuses the grid thumbnails, so it costs no extra downloads.
   let stripSig = '';
-  const stripShown = () => getComputedStyle(el.lbStrip).display !== 'none';
+  const stripShown = () => window.innerWidth > 820;
   function buildStrip() {
     const sig = photos.length + ':' + photos.map((p) => p.id).join('');
     if (sig === stripSig && el.lbStrip.children.length === photos.length) return;
@@ -1147,11 +1175,18 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     el.lbStrip.scrollLeft = b.offsetLeft - (el.lbStrip.clientWidth - b.offsetWidth) / 2;
   }
 
+  let preloadImgs = [];
+  function clearPreloads() {
+    preloadImgs.forEach((im) => { im.src = ''; });
+    preloadImgs = [];
+  }
+
   function showPhoto() {
     const p = photos[lbIndex];
     if (!p) return;
     updateLbCounter();
     resetZoom(false);
+    clearPreloads();
     const token = ++lbToken;
     const w = viewW(p);
 
@@ -1181,7 +1216,9 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     if (photos.length > 1 && !saver) {
       [1, -1].forEach((d) => {
         const n = photos[(lbIndex + d + photos.length) % photos.length];
-        new Image().src = srcFor(n, viewW(n));
+        const im = new Image();
+        im.src = srcFor(n, viewW(n));
+        preloadImgs.push(im);
       });
     }
     scheduleNext();
@@ -1456,6 +1493,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     photos = ratios.map(([w, h], i) => ({
       id: 'sample-' + i,
       name: 'IMG_' + String(2412 + i * 7).padStart(4, '0') + '.jpg',
+      mime: 'image/svg+xml',
       w: w, h: h, ar: clampAr(w, h), size: 0, real: false, link: '',
       created: new Date(Date.UTC(2026, 10, 24 - i)).toISOString(),
       taken: new Date(Date.UTC(2026, 10, 24 - i)).toISOString(),
@@ -1489,21 +1527,10 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   }
 
   const MAX_TRIES = 5;
-  const WINDOW = 3;            // files downloaded in parallel while the ZIP is written in order
+  const WINDOW = 3;            // files downloaded in parallel while the ZIP / batch is written in order
   let coolUntil = 0;
 
   const dlUrl = (p) => API + '/' + encodeURIComponent(p.id) + '?alt=media&supportsAllDrives=true&key=' + encodeURIComponent(currentKey);
-
-  async function readErr(res) {
-    let reason = '', message = '';
-    try {
-      const j = await res.json();
-      const e = j.error || {};
-      reason = (e.errors && e.errors[0] && e.errors[0].reason) || e.status || '';
-      message = e.message || '';
-    } catch { /* not JSON */ }
-    return { status: res.status, reason, message, retryAfter: Number(res.headers.get('retry-after')) || 0 };
-  }
 
   function classify(info, p) {
     const { status, reason, retryAfter } = info;
@@ -1539,6 +1566,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
   async function coolDown(signal) {
     for (;;) {
+      throwIfAborted(signal);
       const ms = coolUntil - Date.now();
       if (ms <= 0) return;
       await sleep(ms, signal);
@@ -1550,54 +1578,64 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     await coolDown(signal);
   }
 
-  // Downloads one original into a Blob, reporting bytes as they arrive.
+  // Downloads one original into a Blob, reporting bytes as they arrive and cancelling streams immediately on abort.
   async function fetchBlob(p, signal, onBytes) {
     let lastErr = null;
     for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
       throwIfAborted(signal);
       await coolDown(signal);
       let got = 0;
+      let reader = null;
+      const onAbort = () => {
+        if (reader) { try { reader.cancel().catch(() => {}); } catch { /* ignore */ } }
+      };
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
       try {
         const res = await fetch(dlUrl(p), { signal });
         if (!res.ok) {
-          const err = classify(await readErr(res), p);
+          const err = classify(await readApiError(res), p);
           if (!err.retry) throw err;
           lastErr = err;
           await penalize(attempt, err.retryAfter, signal);
           continue;
         }
         if (res.body && res.body.getReader) {
-          const reader = res.body.getReader();
+          reader = res.body.getReader();
           const chunks = [];
           for (;;) {
+            throwIfAborted(signal);
             const { done, value } = await reader.read();
             if (done) break;
             chunks.push(value);
             got += value.length;
             if (onBytes) onBytes(value.length);
           }
-          return new Blob(chunks, { type: res.headers.get('content-type') || 'application/octet-stream' });
+          reader = null;
+          return new Blob(chunks, { type: res.headers.get('content-type') || p.mime || 'application/octet-stream' });
         }
         const blob = await res.blob();
+        throwIfAborted(signal);
         if (onBytes) onBytes(blob.size);
         return blob;
       } catch (e) {
-        if (isAbort(e)) throw e;
+        if (isAbort(e) || (signal && signal.aborted)) throw abortErr();
         if (onBytes && got) onBytes(-got);
         if (e instanceof DlError) throw e;
         lastErr = new DlError('network', 'Could not reach Google Drive. Check the connection.', { retry: true });
         await penalize(attempt, 0, signal);
+      } finally {
+        if (signal) signal.removeEventListener('abort', onAbort);
       }
     }
     throw lastErr || new DlError('unknown', 'The download failed.');
   }
 
-  function saveBlob(blob, name) {
+  function saveBlob(blob, name, revokeMs = 180000) {
     const a = document.createElement('a');
     const u = URL.createObjectURL(blob);
     a.href = u; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 120000);
+    setTimeout(() => URL.revokeObjectURL(u), revokeMs);
   }
   // Last resort for one photo: let Google serve the download itself (does not use the API key's quota).
   function openDirect(p) {
@@ -1607,24 +1645,25 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  let singleBusy = false;
+  const activeSingleDls = new Set();
   async function downloadOne(p) {
-    if (singleBusy || !p || !p.view) return;
-    singleBusy = true;
-    el.lbDownload.disabled = true;
-    el.lbDownload.title = 'Saving…';
+    if (!p || !p.view || activeSingleDls.has(p.id)) return;
+    activeSingleDls.add(p.id);
+    el.lbDownload.title = 'Saving ' + p.name + '…';
+    toast('Downloading ' + p.name + '…');
     try {
-      saveBlob(await fetchBlob(p, new AbortController().signal), p.name);
+      const blob = await fetchBlob(p, new AbortController().signal);
+      saveBlob(blob, p.name);
+      el.lbToast.hidden = true;
     } catch (err) {
       if (err instanceof DlError && err.fatal) {
         toast(err.text);
       } else {
         openDirect(p);
-        toast('The quick download did not work, so Google’s own download was opened in a new tab.');
+        toast('Opened Google Drive download for ' + p.name + '.');
       }
     } finally {
-      singleBusy = false;
-      el.lbDownload.disabled = false;
+      activeSingleDls.delete(p.id);
       el.lbDownload.title = 'Download this photo';
     }
   }
@@ -1642,10 +1681,11 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     return t;
   })();
 
-  async function crc32Blob(blob) {
+  async function crc32Blob(blob, signal) {
     let c = 0xFFFFFFFF;
     const CH = 4 * 1024 * 1024;
     for (let o = 0; o < blob.size; o += CH) {
+      throwIfAborted(signal);
       const u8 = new Uint8Array(await blob.slice(o, o + CH).arrayBuffer());
       for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
     }
@@ -1678,15 +1718,21 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     async write(u8) { await this.w.write(u8); this.pos += u8.byteLength; }
     async writeBlob(b) { await this.w.write(b); this.pos += b.size; }
     async close() { await this.w.close(); return null; }
-    async abort() { try { await this.w.abort(); } catch { /* already closed */ } }
+    async abort() {
+      try {
+        if (this.w && !this.w.locked) await this.w.abort();
+      } catch { /* ignore locked or already-closed stream */ }
+    }
   }
 
   class ZipWriter {
     constructor(sink) { this.sink = sink; this.entries = []; this.enc = new TextEncoder(); }
 
-    async addFile(name, blob, date) {
+    async addFile(name, blob, date, signal) {
+      throwIfAborted(signal);
       if (blob.size >= 0xFFFFFFFF) throw new RangeError('File too large for this ZIP writer: ' + name);
-      const crc = await crc32Blob(blob);
+      const crc = await crc32Blob(blob, signal);
+      throwIfAborted(signal);
       const nameBytes = this.enc.encode(name);
       const st = dosStamp(date);
       const offset = this.sink.pos;
@@ -1709,7 +1755,8 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       this.entries.push({ nameBytes, crc, size: blob.size, offset, time: st.time, day: st.day });
     }
 
-    async finish() {
+    async finish(signal) {
+      throwIfAborted(signal);
       const sink = this.sink;
       const cdStart = sink.pos;
       let cdSize = 0;
@@ -1790,15 +1837,15 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   el.dlBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (el.dlBtn.disabled) return;
-    if (coarse) { downloadZip(); return; } // phones only have the ZIP option, so skip the menu
     if (el.dlMenu.hidden) openDlMenu(); else closeDlMenu();
   });
   document.addEventListener('click', (e) => { if (!el.dlWrap.contains(e.target)) closeDlMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !el.dlMenu.hidden) { closeDlMenu(); el.dlBtn.focus(); } });
 
-  const dl = { ctrl: null, received: 0, total: 0, done: 0, count: 0, note: '', paintAt: 0 };
+  const dl = { runId: 0, ctrl: null, received: 0, total: 0, done: 0, count: 0, note: '', paintAt: 0, hideTimer: 0 };
 
-  function paintDl(force) {
+  function paintDl(force, runId) {
+    if (runId !== undefined && runId !== dl.runId) return;
     const now = performance.now();
     if (!force && now - dl.paintAt < 120) return;
     dl.paintAt = now;
@@ -1810,7 +1857,6 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       fmtBytes(Math.max(0, dl.received)) + (dl.total ? ' of ' + fmtBytes(dl.total) : '') + (dl.note ? ' · ' + dl.note : '');
     el.dlFill.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + '%';
   }
-  const onBytes = (n) => { dl.received += n; paintDl(false); };
 
   // Keep the screen on while a download runs (phones otherwise pause the page when the screen dims).
   let wakeLock = null;
@@ -1820,55 +1866,88 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch { /* ignore */ } wakeLock = null; }
 
   function lockDl(on) { el.dlZip.disabled = on; el.dlFiles.disabled = on; el.dlBtn.disabled = on; }
+
   function beginDl(list, note) {
     closeDlMenu();
+    if (dl.ctrl) { try { dl.ctrl.abort(); } catch { /* ignore */ } }
+    clearTimeout(dl.hideTimer);
+    coolUntil = 0; // never let a stale rate-limit timer stall a brand-new download
+    const runId = ++dl.runId;
     dl.ctrl = new AbortController();
     dl.received = 0; dl.done = 0; dl.count = list.length; dl.note = note || '';
     dl.total = list.reduce((s, p) => s + (p.size || 0), 0);
     el.dlCancel.hidden = false;
     el.dlSave.hidden = true;
+    el.dlSave.onclick = null;
     lockDl(true);
     hideNotice();
     keepAwake();
-    paintDl(true);
-    return dl.ctrl.signal;
+    paintDl(true, runId);
+    return { runId, signal: dl.ctrl.signal };
   }
-  function endDl(text) {
+
+  function endDl(text, runId) {
+    if (runId !== undefined && runId !== dl.runId) return;
     el.dlPanel.hidden = false;
     el.dlText.textContent = text;
     el.dlFill.style.width = '100%';
     el.dlCancel.hidden = true;
     el.dlSave.hidden = true;
+    el.dlSave.onclick = null;
     dl.ctrl = null;
     lockDl(false);
     releaseAwake();
-    setTimeout(() => { if (!dl.ctrl) el.dlPanel.hidden = true; }, 15000);
+    clearTimeout(dl.hideTimer);
+    dl.hideTimer = setTimeout(() => { if (!dl.ctrl) el.dlPanel.hidden = true; }, 12000);
   }
-  function failDl(err) {
-    if (dl.ctrl) dl.ctrl.abort();
-    if (isAbort(err)) { endDl('Download cancelled.'); return; }
-    endDl('Download stopped.');
+
+  function cancelDl() {
+    const activeCtrl = dl.ctrl;
+    dl.runId++; // invalidate any in-flight work from the cancelled run immediately
+    dl.ctrl = null;
+    if (activeCtrl) { try { activeCtrl.abort(); } catch { /* ignore */ } }
+    endDl('Download cancelled.');
+  }
+
+  function failDl(err, runId) {
+    if (runId !== undefined && runId !== dl.runId) return;
+    if (dl.ctrl) { try { dl.ctrl.abort(); } catch { /* ignore */ } }
+    if (isAbort(err)) { endDl('Download cancelled.', runId); return; }
+    endDl('Download stopped.', runId);
     const text = err instanceof DlError ? err.text : (err && err.message ? err.message : 'Something went wrong.');
     showNotice('error', 'The download did not finish', text);
   }
+
   function failedSummary(failed) {
     return failed.length + (failed.length === 1 ? ' photo' : ' photos') + ' could not be downloaded. ' + failed[0].why;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && dl.ctrl) keepAwake(); });
 
-  // Phones and some browsers only allow a download that starts from a tap. So when a ZIP is ready,
+  // Phones and some browsers only allow a download that starts from a tap. So when a file/batch is ready,
   // show a Save button and wait for the tap, then carry on with the next part.
-  function waitForTap(blob, name, label, text) {
-    const signal = dl.ctrl.signal;
+  function waitForTap(signal, runId, label, text, onTap) {
+    if (signal.aborted || runId !== dl.runId) return Promise.reject(abortErr());
     return new Promise((resolve, reject) => {
-      const finish = () => { el.dlSave.hidden = true; el.dlSave.onclick = null; signal.removeEventListener('abort', onAbort); };
+      const finish = () => {
+        el.dlSave.hidden = true;
+        el.dlSave.onclick = null;
+        signal.removeEventListener('abort', onAbort);
+      };
       const onAbort = () => { finish(); reject(abortErr()); };
       el.dlText.textContent = text;
       el.dlFill.style.width = '100%';
       el.dlSave.textContent = label;
       el.dlSave.hidden = false;
       el.dlPanel.hidden = false;
-      el.dlSave.onclick = () => { saveBlob(blob, name); finish(); resolve(); };
+      el.dlSave.onclick = async () => {
+        finish();
+        try {
+          await onTap();
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      };
       signal.addEventListener('abort', onAbort, { once: true });
     });
   }
@@ -1890,58 +1969,76 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
     return out;
   }
 
-  // Adds the photos to one archive in order, while up to WINDOW of them download ahead.
-  async function writeZip(part, sink, signal) {
-    const zw = new ZipWriter(sink);
-    const used = new Set();
+  // Runs a bounded worker pool of WINDOW concurrent downloads in order.
+  async function downloadBatchInOrder(part, signal, runId, onEach) {
     const failed = [];
     const n = part.length;
     const jobs = new Array(n);
+    const onBytes = (b) => { if (runId === dl.runId) { dl.received += b; paintDl(false, runId); } };
     let started = 0;
     const start = () => {
-      if (started >= n) return;
+      if (started >= n || signal.aborted) return;
       const i = started++;
       jobs[i] = fetchBlob(part[i], signal, onBytes);
-      jobs[i].catch(() => { /* handled when awaited */ });
+      jobs[i].catch(() => { /* handled when awaited in order */ });
     };
     for (let i = 0; i < Math.min(WINDOW, n); i++) start();
 
     for (let i = 0; i < n; i++) {
+      throwIfAborted(signal);
       let blob = null;
       try {
         blob = await jobs[i];
       } catch (err) {
-        if (isAbort(err) || (err instanceof DlError && err.fatal)) throw err;
+        if (isAbort(err) || signal.aborted || (err instanceof DlError && err.fatal)) throw err;
         failed.push({ name: part[i].name, why: err instanceof DlError ? err.text : String(err && err.message || err) });
       }
       jobs[i] = null;
       start();
       if (blob) {
-        const d = new Date(part[i].taken);
-        try {
-          await zw.addFile(uniqueName(part[i].name, used), blob, isNaN(d) ? new Date() : d);
-        } catch (err) {
-          if (err instanceof RangeError) failed.push({ name: part[i].name, why: err.message });
-          else throw err;
+        await onEach(part[i], blob, i);
+        if (runId === dl.runId) {
+          dl.done++;
+          paintDl(true, runId);
         }
-        dl.done++;
-        paintDl(true);
       }
     }
-    if (zw.entries.length === 0) {
-      throw failed.length ? new DlError('none', failedSummary(failed), { fatal: true }) : new DlError('none', 'There was nothing to download.', { fatal: true });
-    }
-    await zw.finish();
     return failed;
   }
 
-  function splitParts(list, max) {
+  // Adds the photos to one archive in order, while up to WINDOW of them download ahead.
+  async function writeZip(part, sink, signal, runId) {
+    const zw = new ZipWriter(sink);
+    const used = new Set();
+    const failed = await downloadBatchInOrder(part, signal, runId, async (p, blob) => {
+      const d = new Date(p.taken);
+      try {
+        await zw.addFile(uniqueName(p.name, used), blob, isNaN(d) ? new Date() : d, signal);
+      } catch (err) {
+        if (isAbort(err)) throw err;
+        if (err instanceof RangeError) failed.push({ name: p.name, why: err.message });
+        else throw err;
+      }
+    });
+    if (zw.entries.length === 0) {
+      throw failed.length ? new DlError('none', failedSummary(failed), { fatal: true }) : new DlError('none', 'There was nothing to download.', { fatal: true });
+    }
+    await zw.finish(signal);
+    return failed;
+  }
+
+  function splitParts(list, maxBytes, maxCount = Infinity) {
     const parts = [];
     let cur = [], size = 0;
     for (const p of list) {
       const s = p.size || 6 * MB;
-      if (cur.length && size + s > max) { parts.push(cur); cur = []; size = 0; }
-      cur.push(p); size += s;
+      if (cur.length && (size + s > maxBytes || cur.length >= maxCount)) {
+        parts.push(cur);
+        cur = [];
+        size = 0;
+      }
+      cur.push(p);
+      size += s;
     }
     if (cur.length) parts.push(cur);
     return parts;
@@ -1950,7 +2047,7 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
   async function downloadZip() {
     if (dl.ctrl || !photos.length) return;
     const list = photos.slice();
-    const signal = beginDl(list);
+    const { runId, signal } = beginDl(list);
     try {
       const base = zipSlug();
       let openSink = null;
@@ -1965,11 +2062,12 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
             suggestedName: base + '.zip',
             types: [{ description: 'ZIP archive', accept: { 'application/zip': ['.zip'] } }]
           });
+          if (signal.aborted || runId !== dl.runId) return;
           const writable = await handle.createWritable();
           openSink = () => new StreamSink(writable);
           streaming = true;
         } catch (err) {
-          if (isAbort(err)) { endDl('Download cancelled.'); return; }
+          if (isAbort(err)) { endDl('Download cancelled.', runId); return; }
           openSink = null; // blocked here (for example inside a frame): use the in-memory route
         }
       }
@@ -1982,24 +2080,26 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
 
       const failed = [];
       for (let i = 0; i < parts.length; i++) {
+        throwIfAborted(signal);
         if (parts.length > 1) dl.note = 'ZIP ' + (i + 1) + ' of ' + parts.length;
-        paintDl(true);
+        paintDl(true, runId);
         const sink = openSink();
         let out;
         try {
-          failed.push(...await writeZip(parts[i], sink, signal));
+          failed.push(...await writeZip(parts[i], sink, signal, runId));
           out = await sink.close();
         } catch (err) {
           await sink.abort();
           throw err;
         }
-        if (out) {
+        if (out && runId === dl.runId) {
           const name = base + (parts.length > 1 ? '-part-' + (i + 1) + '-of-' + parts.length : '') + '.zip';
           if (needTap) {
             const label = parts.length > 1 ? 'Save ZIP ' + (i + 1) + ' of ' + parts.length : 'Save ZIP';
-            await waitForTap(out, name, label,
-              (parts.length > 1 ? 'ZIP ' + (i + 1) + ' of ' + parts.length + ' is ready' : 'Your ZIP is ready') + ' (' + fmtBytes(out.size) + '). Tap Save to keep it' +
-              (i < parts.length - 1 ? ', then the next part will start.' : '.'));
+            const prompt = (parts.length > 1 ? 'ZIP ' + (i + 1) + ' of ' + parts.length + ' is ready' : 'Your ZIP is ready') +
+              ' (' + fmtBytes(out.size) + '). Tap Save to keep it' +
+              (i < parts.length - 1 ? ', then the next part will start.' : '.');
+            await waitForTap(signal, runId, label, prompt, () => saveBlob(out, name));
           } else {
             saveBlob(out, name);
           }
@@ -2007,41 +2107,110 @@ body.nodl .dl, body.nodl #lbDownload { display: none; }
       }
       const ok = dl.done;
       endDl('Done. ' + ok + (ok === 1 ? ' photo' : ' photos') + ' saved' + (parts.length > 1 ? ' in ' + parts.length + ' ZIP files.' : ' in a ZIP file.') +
-        (coarse ? ' Look in your Downloads or the Files app.' : ''));
+        (coarse ? ' Look in your Downloads or the Files app.' : ''), runId);
       if (failed.length) showNotice('error', 'Some photos were skipped', failedSummary(failed));
     } catch (err) {
-      failDl(err);
+      failDl(err, runId);
     }
   }
 
+  // Downloads all photos individually (no ZIP) on both desktop and mobile.
+  // On mobile, uses the native OS Share Sheet ("Save X Images" directly to Camera Roll / Files) when supported,
+  // with automatic fallback to sequential individual file downloads.
   async function downloadFiles() {
     if (dl.ctrl || !photos.length) return;
     const list = photos.slice();
-    const signal = beginDl(list, 'allow multiple downloads if your browser asks');
+    const { runId, signal } = beginDl(list, coarse ? '' : 'allow multiple downloads if your browser asks');
     const failed = [];
+    const used = new Set();
+
     try {
-      for (let i = 0; i < list.length; i++) {
-        throwIfAborted(signal);
-        try {
-          saveBlob(await fetchBlob(list[i], signal, onBytes), list[i].name);
-          dl.done++;
-          paintDl(true);
-        } catch (err) {
-          if (isAbort(err) || (err instanceof DlError && err.fatal)) throw err;
-          failed.push({ name: list[i].name, why: err instanceof DlError ? err.text : String(err && err.message || err) });
+      if (coarse) {
+        // Split into safe mobile batches (max 25 photos or 150 MB per batch) so device memory stays flat.
+        const batches = splitParts(list, 150 * MB, 25);
+        for (let b = 0; b < batches.length; b++) {
+          throwIfAborted(signal);
+          if (batches.length > 1) dl.note = 'Batch ' + (b + 1) + ' of ' + batches.length;
+          paintDl(true, runId);
+
+          const readyFiles = [];
+          const batchFailed = await downloadBatchInOrder(batches[b], signal, runId, async (p, blob) => {
+            const safeName = uniqueName(p.name, used);
+            const mime = resolveMime(blob, safeName);
+            const typedBlob = blob.type === mime ? blob : new Blob([blob], { type: mime });
+            const d = new Date(p.taken);
+            readyFiles.push(new File([typedBlob], safeName, {
+              type: mime,
+              lastModified: isNaN(d) ? Date.now() : d.getTime()
+            }));
+          });
+          failed.push(...batchFailed);
+
+          if (!readyFiles.length) continue;
+          throwIfAborted(signal);
+
+          const canNativeShare = typeof navigator.share === 'function' &&
+            typeof navigator.canShare === 'function' &&
+            navigator.canShare({ files: readyFiles });
+
+          const countLabel = readyFiles.length + (readyFiles.length === 1 ? ' photo' : ' photos');
+          const batchTag = batches.length > 1 ? ' (batch ' + (b + 1) + ' of ' + batches.length + ')' : '';
+          const btnLabel = batches.length > 1 ? 'Save Batch ' + (b + 1) + '/' + batches.length : 'Save ' + countLabel;
+          const prompt = countLabel + batchTag + ' ready. Tap Save to ' +
+            (canNativeShare ? 'save directly to your Photos or Files' : 'download the image files') +
+            (b < batches.length - 1 ? ', then the next batch will start.' : '.');
+
+          await waitForTap(signal, runId, btnLabel, prompt, async () => {
+            if (canNativeShare) {
+              try {
+                await navigator.share({ files: readyFiles, title: titleText() });
+                return;
+              } catch (shareErr) {
+                if (isAbort(shareErr)) throw abortErr();
+                // Fallback to individual file downloads if share sheet was blocked or unsupported for this batch
+              }
+            }
+            for (let k = 0; k < readyFiles.length; k++) {
+              throwIfAborted(signal);
+              saveBlob(readyFiles[k], readyFiles[k].name, 300000);
+              if (k < readyFiles.length - 1) await sleep(850, signal);
+            }
+          });
         }
-        await sleep(500, signal);
+      } else {
+        // Desktop: stream & save individual files sequentially with pacing so browsers don't drop downloads
+        for (let i = 0; i < list.length; i++) {
+          throwIfAborted(signal);
+          try {
+            const onBytes = (b) => { if (runId === dl.runId) { dl.received += b; paintDl(false, runId); } };
+            const blob = await fetchBlob(list[i], signal, onBytes);
+            throwIfAborted(signal);
+            saveBlob(blob, uniqueName(list[i].name, used), 300000);
+            if (runId === dl.runId) {
+              dl.done++;
+              paintDl(true, runId);
+            }
+          } catch (err) {
+            if (isAbort(err) || signal.aborted || (err instanceof DlError && err.fatal)) throw err;
+            failed.push({ name: list[i].name, why: err instanceof DlError ? err.text : String(err && err.message || err) });
+          }
+          if (i < list.length - 1) await sleep(450, signal);
+        }
       }
-      endDl('Done. ' + dl.done + (dl.done === 1 ? ' photo' : ' photos') + ' saved.');
+
+      if (dl.done === 0 && failed.length) {
+        throw new DlError('none', failedSummary(failed), { fatal: true });
+      }
+      endDl('Done. ' + dl.done + (dl.done === 1 ? ' photo' : ' photos') + ' saved.', runId);
       if (failed.length) showNotice('error', 'Some photos were skipped', failedSummary(failed));
     } catch (err) {
-      failDl(err);
+      failDl(err, runId);
     }
   }
 
   el.dlZip.addEventListener('click', downloadZip);
   el.dlFiles.addEventListener('click', downloadFiles);
-  el.dlCancel.addEventListener('click', () => { if (dl.ctrl) dl.ctrl.abort(); });
+  el.dlCancel.addEventListener('click', cancelDl);
   el.lbDownload.addEventListener('click', () => downloadOne(photos[lbIndex]));
   window.addEventListener('beforeunload', (e) => { if (dl.ctrl) { e.preventDefault(); e.returnValue = ''; } });
 
